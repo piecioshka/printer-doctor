@@ -1,0 +1,15 @@
+{
+  appId: "pl.piecioshka.printer-doctor",
+  productName: "Printer Doctor",
+  copyright: "Copyright © 2026 Piotr Kowalski <piecioshka@gmail.com>",
+  asar: true,
+  files: ["index.js", "src/**/*", "icons/**/*", "assets/**/*", "package.json"],
+  mac: {
+    target: ["dmg", "zip"],
+    icon: "./icons/app-icon.png",
+    // Ad hoc signing: an unsigned app gets no notifications on macOS.
+    identity: "-",
+    // Ad hoc signatures and the hardened runtime do not mix (library validation).
+    hardenedRuntime: false,
+  },
+}

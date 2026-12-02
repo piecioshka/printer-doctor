@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="i18n-pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+    />
+    <title>Printer Doctor</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="../i18n/en.js" defer></script>
+    <script src="i18n.js" defer></script>
+    <script src="icons.js" defer></script>
+    <script src="view.js" defer></script>
+    <script src="tabs.js" defer></script>
+    <script src="shortcuts.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 class="topbar-logo"><img class="topbar-icon" src="app-icon.png" alt="" />Printer Doctor</h1>
+      <span class="topbar-version" id="app-version" title="Version" data-i18n-title="topbar.version"></span>
+      <nav class="tabs" id="tabs" aria-label="Devices" data-i18n-aria-label="topbar.devices"></nav>
+      <nav class="topbar-nav">
+        <button
+          class="language-toggle"
+          type="button"
+          aria-label="Language: English"
+          data-i18n="language.flag"
+          data-i18n-aria-label="language.toggle"
+          data-i18n-title="language.toggle"
+        >
+          🇬🇧
+        </button>
+        <a class="topbar-link" href="#/settings" data-route="settings" data-i18n="nav.settings">Settings</a>
+      </nav>
+    </header>
+
+    <main class="page" id="page-home" data-page="home">
+      <div class="page-head">
+        <h2 class="page-title" data-i18n="home.title">Diagnosis</h2>
+        <span class="muted" id="checked"></span>
+        <button class="button" id="refresh" type="button" data-i18n="home.refresh">Refresh</button>
+      </div>
+      <div class="verdict" id="verdict" role="status"></div>
+      <ul class="device-list" id="devices"></ul>
+    </main>
+
+    <main class="page" id="page-device" data-page="device" hidden></main>
+
+    <main class="page" id="page-settings" data-page="settings" hidden>
+      <h2 class="page-title" data-i18n="settings.title">Settings</h2>
+
+      <!-- App-specific settings go here, above Data, Uninstall and About. -->
+
+      <section class="settings-section settings-language" id="settings-language">
+        <h3 class="settings-heading" data-i18n="settings.language.heading">Language</h3>
+        <div class="language-options">
+          <!-- Each language is named in itself, so it is found whatever language is active. -->
+          <button class="button language-option" type="button" data-lang="en" lang="en" aria-pressed="true">
+            English
+          </button>
+          <button class="button language-option" type="button" data-lang="pl" lang="pl" aria-pressed="false">
+            Polski
+          </button>
+        </div>
+      </section>
+
+      <section class="settings-section" id="settings-data">
+        <h3 class="settings-heading" data-i18n="settings.data.heading">Data</h3>
+        <p class="muted" data-i18n="settings.data.note">Everything stays on this computer, in the folders below.</p>
+        <ul class="locations" id="locations"></ul>
+      </section>
+
+      <section class="settings-section" id="settings-uninstall">
+        <h3 class="settings-heading" data-i18n="settings.uninstall.heading">Uninstall</h3>
+        <p class="muted" data-i18n="settings.uninstall.note">
+          Moves the app with its data, settings and caches to the Trash, in one dated folder, and quits.
+        </p>
+        <button class="button button-danger" id="uninstall" type="button" data-i18n="settings.uninstall.button">
+          Uninstall…
+        </button>
+        <p class="muted settings-note" id="uninstall-note" hidden data-i18n="settings.uninstall.unavailable">
+          Available in the installed app only.
+        </p>
+      </section>
+
+      <section class="settings-section" id="settings-about">
+        <h3 class="settings-heading" data-i18n="settings.about.heading">About</h3>
+        <dl class="about">
+          <dt class="about-label" data-i18n="settings.about.version">Version</dt>
+          <dd class="about-value" id="about-version"></dd>
+          <dt class="about-label" data-i18n="settings.about.build">Build</dt>
+          <dd class="about-value" id="about-build"></dd>
+        </dl>
+      </section>
+    </main>
+
+    <dialog class="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 class="shortcuts-title" id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+      <ul class="shortcuts-list"></ul>
+    </dialog>
+  </body>
+</html>

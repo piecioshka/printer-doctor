@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- macOS app shape: rounded square inside the 1024 canvas. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0b7a6c"/>
+  <!-- Input paper -->
+  <rect x="352" y="250" width="320" height="190" rx="18" fill="#ffffff"/>
+  <!-- Printer body -->
+  <rect x="232" y="400" width="560" height="270" rx="56" fill="#ffffff"/>
+  <rect x="312" y="580" width="400" height="40" rx="20" fill="#0b7a6c"/>
+  <!-- Output sheet with a medical cross -->
+  <rect x="342" y="600" width="340" height="200" rx="14" fill="#ffffff" stroke="#0b7a6c" stroke-width="20"/>
+  <path d="M482 640h60v40h40v60h-40v40h-60v-40h-40v-60h40z" fill="#0b7a6c"/>
+</svg>

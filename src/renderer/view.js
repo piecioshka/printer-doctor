@@ -1,0 +1,368 @@
+"use strict";
+
+// Rendering helpers for the home view. Everything is built through DOM APIs and
+// `textContent`, so no text from the system is ever parsed as HTML.
+(() => {
+  const t = (key, params) => window.I18n.t(key, params);
+  const CONNECTIONS = { usb: "connection.usb", network: "connection.network", other: "connection.other" };
+  // The model keeps every job for the checks; the table shows only the newest ones.
+  const SHOWN_JOBS = 20;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  /** The device page title: the kind pictogram, then the name. */
+  function deviceTitle(kind, name) {
+    const title = el("h2", "printer-name");
+    title.append(window.Icons.createDeviceIcon(kind), name);
+    return title;
+  }
+
+  /** A failure is an alert with an error icon; the paper reminder stays a muted info line. */
+  function renderTestPageNote({ kind, text, command }) {
+    const isError = kind === "error";
+    const note = el("p", isError ? "test-page-note is-error" : "test-page-note is-info muted");
+    if (isError) {
+      note.setAttribute("role", "alert");
+    }
+    note.append(
+      window.Icons.create(kind === "error" ? "circle-alert" : "info", "test-page-note-icon"),
+      el("span", "test-page-note-text", text),
+    );
+    if (!command) {
+      return note;
+    }
+    const wrap = el("div", "test-page-note-wrap");
+    wrap.append(note, commandRow(command));
+    return wrap;
+  }
+
+  const pad = (number) => String(number).padStart(2, "0");
+
+  /** `YYYY-MM-DD HH:mm`, local time, 24 h. */
+  function formatDate(iso) {
+    if (!iso) {
+      return t("common.unknown");
+    }
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+      return t("common.unknown");
+    }
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function renderBadge(node, verdict) {
+    node.dataset.severity = verdict.severity;
+    node.textContent = verdict.text;
+  }
+
+  /** "Reported ..." for what the printer said, "Logged ..." for what the CUPS log recorded. */
+  function timeLine(className, item) {
+    const parts = [];
+    if (item.reportedAt) {
+      parts.push(t("view.reported", { date: formatDate(item.reportedAt) }));
+    }
+    if (item.loggedAt) {
+      parts.push(t("view.logged", { date: formatDate(item.loggedAt) }));
+    }
+    return parts.length > 0 ? el("div", `${className} muted`, parts.join(", ")) : null;
+  }
+
+  /** A translated name for an IPP state keyword; unknown keywords stay as the system wrote them. */
+  function stateLabel(state) {
+    const key = `ipp.state.${state}`;
+    const label = t(key);
+    return label === key ? state : label;
+  }
+
+  /** A table cell showing a state in the user's language, with the raw keyword in `title`. */
+  function stateCell(state) {
+    const cell = el("td", "", stateLabel(state));
+    cell.title = state;
+    return cell;
+  }
+
+  function commandRow(command) {
+    const row = el("div", "command");
+    row.append(el("code", "command-text", command), copyButton(command));
+    return row;
+  }
+
+  /** The banner: the Verdict with its Recommendation, numbered steps, command and time. */
+  function renderVerdict(node, verdict) {
+    node.dataset.severity = verdict.severity;
+    const children = [el("div", "verdict-text", verdict.text)];
+    if (verdict.detail) {
+      children.push(el("div", "verdict-detail muted", verdict.detail));
+    }
+    if (verdict.recommendation) {
+      children.push(el("div", "verdict-recommendation", verdict.recommendation));
+    }
+    if (Array.isArray(verdict.steps) && verdict.steps.length > 0) {
+      const steps = el("ol", "verdict-steps");
+      steps.append(...verdict.steps.map((step) => el("li", "", step)));
+      children.push(steps);
+    }
+    if (verdict.command) {
+      children.push(commandRow(verdict.command));
+    }
+    const time = timeLine("verdict-time", verdict);
+    if (time) {
+      children.push(time);
+    }
+    node.replaceChildren(...children);
+  }
+
+  function renderSupply(supply) {
+    const row = el("li", "supply");
+    row.append(el("span", "supply-name", supply.name));
+    let meter;
+    if (supply.level === null) {
+      meter = el("span", "meter meter-unknown");
+    } else {
+      meter = el("meter", "meter");
+      meter.min = 0;
+      meter.max = 100;
+      meter.value = Math.min(100, Math.max(0, supply.level));
+      meter.setAttribute("aria-label", supply.name);
+      meter.dataset.level = supply.level <= 0 ? "empty" : supply.level <= 10 ? "low" : "ok";
+    }
+    row.append(meter, el("span", "supply-level", supply.level === null ? t("common.unknown") : `${supply.level}%`));
+    row.append(timeLine("supply-time", supply) ?? el("span", "supply-time"));
+    return row;
+  }
+
+  function copyButton(command) {
+    const button = el("button", "button button-small", t("view.copy"));
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        button.textContent = t("view.copied");
+      } catch {
+        button.textContent = t("view.copyFailed");
+      }
+      setTimeout(() => {
+        button.textContent = t("view.copy");
+      }, 1500);
+    });
+    return button;
+  }
+
+  /** Idle label "Print test page", working label "Printing test page…" (disabled, aria-busy). */
+  function testPageButton(queue, busy, blocked) {
+    const button = el(
+      "button",
+      "button button-small test-page-button",
+      t(busy ? "testPage.printing" : "testPage.print"),
+    );
+    button.type = "button";
+    if (queue) {
+      button.dataset.queue = queue;
+    } else {
+      button.disabled = true;
+      button.title = t(`testPage.blocked.${blocked}`);
+    }
+    if (busy) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+    }
+    return button;
+  }
+
+  /** One compact row: date, title, recommendation (with the command under it), raw code. */
+  function renderFinding(finding) {
+    const item = el("li", "finding");
+    item.dataset.severity = finding.severity;
+    if (finding.detail) {
+      item.title = finding.detail;
+    }
+    const at = finding.reportedAt || finding.loggedAt;
+    const date = el("span", "finding-date muted", at ? formatDate(at) : "");
+    if (at) {
+      date.title = t(finding.reportedAt ? "view.reportedTitle" : "view.loggedTitle");
+    }
+    const body = el("div", "finding-recommendation");
+    if (finding.recommendation) {
+      body.append(el("div", "finding-advice", finding.recommendation));
+    }
+    // The raw printer code already says what `detail` repeats, so only uncoded Findings show it.
+    if (finding.detail && !finding.code) {
+      body.append(el("div", "finding-detail muted", finding.detail));
+    }
+    if (finding.command) {
+      body.append(commandRow(finding.command));
+    }
+    const code = el("code", "finding-code muted", finding.code || "");
+    if (finding.code) {
+      code.title = finding.code;
+    }
+    item.append(date, el("span", "finding-title", finding.title), body, code);
+    return item;
+  }
+
+  const SEVERITY_RANK = { error: 0, warning: 1, ok: 2 };
+
+  /**
+   * All checks of a printer in one collapsible section: errors, then warnings, then what passed, as
+   * rows of one grid. The summary counts them and takes the color of the worst severity. Open
+   * unless `ui.checksClosed`.
+   */
+  function renderFindings(findings, ui) {
+    const wrap = el("div", "findings");
+    if (findings.length === 0) {
+      return wrap;
+    }
+    // The sort is stable, so the order within a severity is the diagnosis order.
+    const sorted = [...findings].sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
+    const problems = sorted.filter((finding) => finding.severity !== "ok").length;
+    const details = el("details", "checks");
+    details.dataset.severity = sorted[0].severity;
+    details.dataset.deviceId = ui.deviceId;
+    details.open = !ui.checksClosed;
+    // "Checks:" in the text color, the problems in red, the passed in green.
+    const summary = el("summary", "checks-summary");
+    summary.append(
+      el("span", "checks-label", t("view.checks.label")),
+      " ",
+      el("span", "checks-problems", t("view.checks.problems", { count: problems })),
+      ", ",
+      el("span", "checks-passed", t("view.checks.passed", { count: sorted.length - problems })),
+    );
+    const list = el("ul", "finding-list checks-list");
+    list.append(...sorted.map((finding) => renderFinding(finding)));
+    details.append(summary, list);
+    wrap.append(details);
+    return wrap;
+  }
+
+  function renderJobs(jobs) {
+    if (jobs.length === 0) {
+      return el("p", "muted", t("view.noJobs"));
+    }
+    const table = el("table", "jobs");
+    const head = el("tr");
+    for (const label of ["view.job", "view.state", "view.pages", "view.created"]) {
+      head.append(el("th", "", t(label)));
+    }
+    const thead = el("thead");
+    thead.append(head);
+    table.append(thead);
+    const body = el("tbody");
+    for (const job of jobs.slice(0, SHOWN_JOBS)) {
+      const row = el("tr");
+      row.append(
+        el("td", "", job.name || `#${job.id}`),
+        stateCell(job.state),
+        el("td", "", job.pagesPrinted === null ? t("common.unknown") : String(job.pagesPrinted)),
+        el("td", "", formatDate(job.createdAt)),
+      );
+      body.append(row);
+    }
+    table.append(body);
+    return table;
+  }
+
+  function renderQueue(queue, open) {
+    const details = el("details", "queue");
+    details.dataset.queue = queue.name;
+    details.open = open;
+    const connection = t(CONNECTIONS[queue.connection] ?? CONNECTIONS.other);
+    details.append(
+      el("summary", "queue-summary", t("view.queue", { name: queue.name, connection })),
+      renderJobs(queue.jobs),
+    );
+    return details;
+  }
+
+  /**
+   * `ui.notes` maps a queue to the note under the header, `ui.busy` is the set of queues printing a
+   * test page, `ui.checksClosed` collapses the checks.
+   */
+  function renderPrinter(printer, openQueues, { notes = new Map(), busy = new Set(), checksClosed = false } = {}) {
+    const queue = printer.testQueue ?? null;
+    const ui = { queue, busy, checksClosed, deviceId: printer.id };
+    const card = el("section", "printer");
+    const head = el("div", "printer-head");
+    head.append(deviceTitle("printer", printer.name));
+    if (printer.serial) {
+      head.append(el("span", "muted", printer.serial));
+    }
+    const verdict = el("span", "badge");
+    renderBadge(verdict, printer.verdict);
+    head.append(verdict);
+    head.append(testPageButton(queue, busy.has(queue), printer.testBlocked));
+    card.append(head);
+    if (!queue) {
+      card.append(el("p", "test-page-blocked muted", t(`testPage.blocked.${printer.testBlocked}`)));
+    } else if (notes.has(queue)) {
+      card.append(renderTestPageNote(notes.get(queue)));
+    }
+    if (printer.supplies.length > 0) {
+      const list = el("ul", "supplies");
+      list.append(...printer.supplies.map(renderSupply));
+      card.append(list);
+    }
+    card.append(renderFindings(printer.findings, ui));
+    for (const queue of printer.queues) {
+      card.append(renderQueue(queue, openQueues.has(queue.name)));
+    }
+    return card;
+  }
+
+  const USB_STATES = new Map([
+    [true, "usb.connected"],
+    [false, "usb.notSeen"],
+    [null, "common.unknown"],
+  ]);
+
+  /** A device page for a scanner: its connection and queue, and that it is not diagnosed. */
+  function renderScanner(scanner) {
+    const card = el("section", "scanner");
+    const head = el("div", "printer-head");
+    head.append(deviceTitle("scanner", scanner.name));
+    card.append(head);
+    const info = el("dl", "about");
+    const queue = scanner.queues[0];
+    // The queue name and its state are what the system reports, so they are never translated.
+    const rows = [[t("connection.usb"), t(USB_STATES.get(scanner.usbConnected ?? null))]];
+    if (queue) {
+      rows.push([t("view.queueLabel"), queue.name], [t("view.state"), stateLabel(queue.state)]);
+    }
+    for (const [label, value] of rows) {
+      info.append(el("dt", "about-label", label), el("dd", "about-value", value));
+    }
+    card.append(info, el("p", "muted scanner-note", t("scanner.note")));
+    return card;
+  }
+
+  /** One row of the Overview list: a status dot, the name and a short state, linking to the device tab. */
+  function renderDeviceRow(device, href) {
+    const row = el("li", "device-row-item");
+    const link = el("a", "device-row");
+    link.href = href;
+    const status = device.kind === "printer" ? device.verdict.severity : "none";
+    const dot = el("span", `tab-dot tab-dot-${status}`);
+    dot.setAttribute("aria-hidden", "true");
+    const summary = device.kind === "printer" ? device.verdict.text : t("device.scanner");
+    link.append(
+      dot,
+      window.Icons.createDeviceIcon(device.kind),
+      el("span", "device-row-name", device.name),
+      el("span", "device-row-summary muted", summary),
+    );
+    row.append(link);
+    return row;
+  }
+
+  window.View = { stateLabel, formatDate, renderVerdict, renderPrinter, renderScanner, renderDeviceRow };
+})();

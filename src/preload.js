@@ -1,0 +1,14 @@
+// Runs in the renderer sandbox: only `electron`, `events`, `timers` and `url`
+// can be required here. Node work belongs to the main process.
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("app", {
+  info: () => ipcRenderer.invoke("app:info"),
+  locations: () => ipcRenderer.invoke("app:locations"),
+  revealLocation: (target) => ipcRenderer.invoke("app:reveal-location", target),
+  diagnose: (lang) => ipcRenderer.invoke("diagnosis:run", lang),
+  printTestPage: (queue) => ipcRenderer.invoke("diagnosis:print-test-page", queue),
+  uninstall: () => ipcRenderer.invoke("app:uninstall"),
+  setLanguage: (lang) => ipcRenderer.invoke("app:set-language", lang),
+  dictionary: (lang) => ipcRenderer.invoke("i18n:dictionary", lang),
+});

@@ -1,0 +1,10 @@
+node_modules/
+npm-debug.log
+
+dist/
+tmp/
+test-results/
+playwright-report/
+
+src/build-info.json
+.superpowers/

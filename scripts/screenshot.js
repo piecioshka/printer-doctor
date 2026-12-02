@@ -1,0 +1,62 @@
+// Regenerates docs/screenshots/home.png (Overview) and device.png (the Brother tab) from the "toner-empty" fixtures (made-up data only).
+const { mkdirSync, mkdtempSync, writeFileSync } = require("node:fs");
+const path = require("node:path");
+const { _electron: electron } = require("@playwright/test");
+
+const ROOT = path.join(__dirname, "..");
+const OUT_DIR = path.join(ROOT, "docs", "screenshots");
+
+function cleanEnv(dataDir) {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined && key !== "ELECTRON_RUN_AS_NODE") {
+      env[key] = value;
+    }
+  }
+  return {
+    ...env,
+    APP_HEADLESS: "1",
+    APP_DATA_DIR: dataDir,
+    PRINTER_DOCTOR_FIXTURES: path.join(ROOT, "test", "fixtures", "toner-empty"),
+  };
+}
+
+async function shoot(app, page, name) {
+  await page.waitForTimeout(500);
+  const png = await app.evaluate(async ({ BrowserWindow }) => {
+    const image = await BrowserWindow.getAllWindows()[0].webContents.capturePage();
+    return image.toPNG().toString("base64");
+  });
+  mkdirSync(OUT_DIR, { recursive: true });
+  const out = path.join(OUT_DIR, name);
+  writeFileSync(out, Buffer.from(png, "base64"));
+  console.log(`Saved ${path.relative(ROOT, out)}`);
+}
+
+async function main() {
+  const tmpRoot = path.join(ROOT, "tmp", "screenshots");
+  mkdirSync(tmpRoot, { recursive: true });
+  const dataDir = path.join(mkdtempSync(path.join(tmpRoot, "run-")), "user-data");
+  const args = process.platform === "linux" ? [".", "--no-sandbox"] : ["."];
+  const app = await electron.launch({ args, cwd: ROOT, env: cleanEnv(dataDir) });
+  try {
+    const page = await app.firstWindow();
+    await page.waitForLoadState("domcontentloaded");
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1200, 480));
+    await page.waitForSelector("text=/toner/i");
+    await shoot(app, page, "home.png");
+    await page
+      .locator('a.tab[href^="#/device/"]', { hasText: /brother/i })
+      .first()
+      .click();
+    await page.waitForFunction(() => location.hash.startsWith("#/device/"));
+    await shoot(app, page, "device.png");
+  } finally {
+    await app.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

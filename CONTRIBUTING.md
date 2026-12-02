@@ -1,0 +1,106 @@
+# Contributing
+
+## Requirements
+
+- macOS
+- Node.js from `.nvmrc`
+
+## Setup
+
+```bash
+npm install
+npm run dev
+```
+
+Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal inside an Electron-based editor (VS Code) passes it on and the app exits at once.
+
+## Scripts
+
+| Command               | What it does                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm start`           | Runs the app from source                                                                                                                   |
+| `npm run dev`         | Runs the app with nodemon and restarts it when `index.js` or a file in `src/` changes                                                      |
+| `npm run e2e`         | End-to-end tests with Playwright `_electron`, always headless, data in `tmp/e2e/`                                                          |
+| `npm test`            | Unit tests with Vitest (`test/**/*.test.js`)                                                                                               |
+| `npm run ci`          | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                               |
+| `npm run dist`        | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                       |
+| `npm run install:app` | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                  |
+| `npm run screenshots` | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `toner-empty` fixtures (headless, made-up data) |
+| `npm run format`      | Formats every file with Prettier                                                                                                           |
+
+## Project structure
+
+| Path                                 | What it does                                                                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.js`                           | Electron entry point: app name, isolated data folder, window, tray and IPC                                                                                                                                         |
+| `src/config.js`                      | App name, bundle id, test hooks and paths                                                                                                                                                                          |
+| `src/features/window.feature.js`     | The window: hidden title bar, traffic lights centered in the 40 px top bar                                                                                                                                         |
+| `src/features/tray.feature.js`       | Menu bar icon and its menu                                                                                                                                                                                         |
+| `src/features/settings.feature.js`   | Settings in the main process: app info, locations, Show in Finder, Uninstall                                                                                                                                       |
+| `src/system/collect.js`              | Collects the raw output of `lpstat`, `ipptool`, `ioreg` and the CUPS error log (read-only), or reads fixture files                                                                                                 |
+| `src/diagnosis/`                     | Parsers, the model, the checks, the reasons and the verdict                                                                                                                                                        |
+| `src/helpers/app-info.helper.js`     | Pure helpers: bundle path, build info, the list of locations, the dated Trash folder                                                                                                                               |
+| `src/helpers/notification.helper.js` | Native notifications                                                                                                                                                                                               |
+| `src/preload.js`                     | Bridge to the renderer (`window.app`); only requires `electron` (renderer sandbox)                                                                                                                                 |
+| `src/renderer/`                      | The page: top bar with the version and device tabs (`tabs.js`), Overview (`#/`), device (`#/device/<id>`) and Settings (`#/settings`) views, styles                                                                |
+| `scripts/build-info.js`              | Writes the commit and its date to `src/build-info.json` for the packaged app                                                                                                                                       |
+| `scripts/capture-fixtures.sh`        | Records anonymized fixtures of the current system into `test/fixtures/<scenario>/`                                                                                                                                 |
+| `scripts/screenshot.js`              | Takes the README screenshots                                                                                                                                                                                       |
+| `scripts/install-app.sh`             | Builds and installs the app into `/Applications`                                                                                                                                                                   |
+| `icons/`                             | App, menu bar (template, 16 px and `@2x`) and notification icons; `app-icon.svg` and `tray-icon.svg` are the sources, rendered with `rsvg-convert` (`src/renderer/app-icon.png` is the 64 px copy for the top bar) |
+| `e2e/`                               | Playwright tests and the launch helper                                                                                                                                                                             |
+| `electron-builder.json5`             | Packaging config (ad hoc signing)                                                                                                                                                                                  |
+
+## Architecture
+
+The diagnosis is a pipeline of small steps, each testable on its own:
+
+1. **collect** (`src/system/collect.js`): runs `lpstat -v`, `ipptool`, `ioreg -p IOUSB` and reads the CUPS error log. Everything is read-only.
+2. **parse** (`src/diagnosis/parse-*.js`): turns each raw output into plain data.
+3. **model** (`src/diagnosis/model.js`): joins the parsed data into Printers, Queues, Jobs and Supplies (see `GLOSSARY.md`).
+4. **checks** (`src/diagnosis/checks.js`): each Check asks one question about a Printer or a Queue and returns a Finding with a Recommendation.
+5. **verdict** (`src/diagnosis/verdict.js`): picks the most severe Finding and turns it into the Verdict with its Recommendation; with more than one Printer the Verdict starts with the printer's name.
+
+CUPS keeps the printer's reasons and supply levels from the last time it talked to the printer, usually the last job. The model keeps those times (`Queue.reportedAt`, `Supply.reportedAt`), the UI shows them, and the `stale-status` Check warns when they are more than an hour old. Scanners (`printer-type` with the scanner bit and without the multifunction bit) are not Printers: they are Devices with `kind: "scanner"` next to the printers (`kind: "printer"`), and only printers get checks and a Verdict. Each printer also gets `testQueue` and `testBlocked` (`src/diagnosis/test-queue.js`): the first queue that can print (default queue first), or why none can.
+
+## Tabs
+
+`src/renderer/tabs.js` draws the tab strip in the top bar: Overview first, then one tab per device (`#/device/<id>`), each with a status dot. Tabs that do not fit go behind a "»" menu and the active tab is always visible; the strip never scrolls. The Overview lists the devices as rows linking to their tabs. A scanner tab shows only its connection and queue, since scanners are not diagnosed. The device page has a "Print test page" action (`src/system/test-page.js`): after a native confirmation it prints a bundled one-page PDF with `lp`, follows the job with `ipptool` until it ends or 60 s pass, then refreshes the diagnosis. `run` and `sleep` are injected, so tests never touch a printer.
+
+## Bundled files
+
+Files the app ships and hands to `lp` or `ipptool` are listed once in `src/system/bundled-files.js` (`BUNDLED_FILES`, path parts from the repo root); a packaged app copies them out of `app.asar` before use. `test/bundled-files.test.js` checks that every entry exists and that the feature resolves only listed files. ipptool's own request files (like `get-printer-attributes.test`) are not bundled: pass them by bare name.
+
+## Keyboard shortcuts
+
+`src/renderer/shortcuts.js` keeps every shortcut in one `SHORTCUTS` list (labels are i18n keys); the `?` cheat sheet (a native `<dialog>`) is built from it, so a new shortcut is added there once. `⌘1`-`⌘9` select a tab, `⌃⇥` and `⌃⇧⇥` step through tabs, `?` opens the cheat sheet outside text fields. Settings (`⌘,`) is an accelerator of the application menu (`src/features/menu.feature.js`).
+
+## Languages
+
+English is the default and the system language is never consulted. Dictionaries are `src/i18n/en.js` and `src/i18n/pl.js` (flat key to text, `{name}` parameters, plural forms as `key.one`, `key.few`, `key.other`); `src/i18n/index.js` falls back from Polish to English and then to the key. The main process translates the diagnosis and menu; the window (`src/renderer/i18n.js`) gets the dictionary over IPC, falls back to the bundled English texts and stores the choice in `localStorage` (`printer-doctor:lang`). Static texts carry `data-i18n`, `data-i18n-aria-label` or `data-i18n-title`. Add every new text to both dictionaries.
+
+## Fixtures
+
+`PRINTER_DOCTOR_FIXTURES=<absolute dir>` makes the collector read files from that directory instead of running the system tools. Scenarios live in `test/fixtures/`: `toner-empty`, `healthy`, `unplugged`, `queue-stopped`, `held-job`, `no-printers`, `cups-down` and `many-devices` (15 printers, for the tab overflow). An optional `lpstat-v.error.txt` makes `lpstat` fail with its text as the error (`cups-down`).
+
+- `lpstat-d.txt` holds the default destination (`lpstat -d`), which decides the default queue and the first printer.
+- `after-test-page/` is an overlay: after the fixture test page "prints", its files replace the same-named files of the scenario, so the diagnosis shows fresh data.
+- `@NOW@` in a fixture file is replaced with the current time when the file is read, so dates stay fresh (`src/system/collect.js`).
+
+`scripts/capture-fixtures.sh <scenario>` records the current system into `test/fixtures/<scenario>/` and anonymizes it (serial numbers, host names, user names, home paths and UUIDs). Check the result by hand before committing.
+
+## Settings
+
+The settings view ends with three sections, in this order: **Data** (every place the app keeps files, each with _Show in Finder_), **Uninstall** and **About** (version and build). App-specific settings go above them.
+
+Uninstall only works in the packaged app: a development run disables the button and the main process refuses. It asks with a native dialog (Cancel is the default), moves every location to the Trash in one dated folder and quits.
+
+## Testing
+
+`npm run e2e` launches the app with these environment variables set by `e2e/helpers.js`:
+
+- `APP_HEADLESS=1`: the window is never shown (`show: false`, `backgroundThrottling: false`), no Dock icon and no menu bar icon.
+- `PRINTER_DOCTOR_FIXTURES` (optional, set by `launch({ fixtures })`): reads a scenario from `test/fixtures/` instead of the real system.
+- `APP_DATA_DIR`: an isolated `userData` in `tmp/e2e/`. With it, the Data list and Uninstall never touch the system locations of a real install (`~/Library/Preferences`, `Caches`, `Logs`).
+
+CI runs `npm run ci` on `ubuntu-latest` under `xvfb-run`, and `.husky/pre-push` runs the same `npm run ci` locally.

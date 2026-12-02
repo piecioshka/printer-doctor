@@ -1,0 +1,2 @@
+device for Brother_HL_1210W_series: usb://Brother/HL-1210W%20series?serial=X00000A0B000000
+device for Canon_LiDE_400: ippusb://00000000-0000-1000-8000-000000000001

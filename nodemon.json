@@ -1,0 +1,5 @@
+{
+  "watch": ["index.js", "src/**/*"],
+  "ext": "js",
+  "exec": "electron ."
+}

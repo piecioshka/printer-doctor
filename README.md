@@ -1,0 +1,76 @@
+<div align="center">
+
+<img src="./icons/app-icon.png" alt="Printer Doctor icon" width="160" height="160">
+
+# Printer Doctor 🖨️
+
+**Finds out why your printer does not print.**
+
+Checks the print queue, the printer connection and what the printer last reported to your Mac, and tells you what to fix.
+
+<!-- prettier-ignore-start -->
+[![github-ci](https://github.com/piecioshka/printer-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/piecioshka/printer-doctor/actions/workflows/ci.yml)
+[![release](https://github.com/piecioshka/printer-doctor/actions/workflows/release.yml/badge.svg)](https://github.com/piecioshka/printer-doctor/actions/workflows/release.yml)
+![version](https://img.shields.io/badge/version-0.1.0-orange.svg)
+[![Platforms](https://img.shields.io/badge/platforms-macOS-lightgrey?logo=apple)](#requirements-)
+[![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://piecioshka.mit-license.org)
+<!-- prettier-ignore-end -->
+
+</div>
+
+![Printer Doctor Overview: the verdict and one row per printer and scanner](docs/screenshots/home.png)
+
+![Printer Doctor device tab: toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
+
+## Features ✨
+
+<!-- prettier-ignore-start -->
+- 🩺 One-sentence verdict _(why the printer does not print, from the most serious problem found, with the steps to fix it)_
+- 🗂️ A tab per printer and scanner _(plus Overview, each with a printer or scanner icon; tabs that do not fit go behind "»")_
+- 🧰 Compact findings with a fix for each _(date first, the full printer codes, what to do and a command to copy when there is one)_
+- ✅ Every check in one section _(open by default and collapsible, problems first, then what passed, each row tinted with its status)_
+- 🖨️ Print test page button in the printer header _(asks first, sends one page to a queue that can print, waits for the job and refreshes the diagnosis; a failure shows as an error with an icon)_
+- 🪫 Toner level and printer warnings _(as last reported by the printer, with the date it reported them)_
+- 📜 Last 20 jobs per queue _(state and pages actually printed, so a stuck or held job stands out)_
+- 🔌 Connection checks _(a printer that is unplugged, off or stopped in the print queue)_
+- ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `⌃⇥` and `⌃⇧⇥` next and previous tab, `?` cheat sheet)_
+- 🌍 English and Polish _(English by default, switch with the flag button or in Settings > Language)_
+- 🖥️ Uses the full window width _(scanner tabs show basic info only)_
+- 👀 Read-only _(it only looks at the system; the one exception is the test page you confirm)_
+- 🔒 Nothing leaves your Mac _(no telemetry, no accounts)_
+- 🗑️ Uninstall from the settings _(moves the app and all its data to the Trash in one dated folder)_
+- 🏷️ Version (`v0.1.0`) and build always visible _(top bar and About)_
+<!-- prettier-ignore-end -->
+
+## Requirements 💻
+
+- macOS 12 Monterey or later, on Apple Silicon or Intel
+
+## Installation 📦
+
+Download the `*.dmg` for your Mac (`arm64` for Apple Silicon, the one without an architecture for Intel) from the [latest release](https://github.com/piecioshka/printer-doctor/releases/latest), open it and drag **Printer Doctor** to Applications.
+
+### Opening on macOS
+
+The app is not notarized by Apple, so macOS blocks the first launch:
+
+1. Open **Printer Doctor** from Applications, then close the warning.
+2. Open **System Settings** > **Privacy & Security**, scroll down and click **Open Anyway** next to Printer Doctor.
+3. Confirm with **Open**.
+
+Or, from the Terminal:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Printer Doctor.app"
+```
+
+macOS remembers the choice, so later launches start normally.
+
+## Contributing 🛠️
+
+Building from source, tests and releases are described in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License 📄
+
+[The MIT License](https://piecioshka.mit-license.org) @ 2026

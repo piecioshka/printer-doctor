@@ -1,0 +1,13 @@
+"/Users/jdoe/projects-desktop/printer-doctor/src/system/get-jobs-all.test":
+    Get-Jobs:
+        attributes-charset (charset) = utf-8
+        attributes-natural-language (naturalLanguage) = en
+        printer-uri (uri) = ipp://localhost:631/printers/Printer_04
+        which-jobs (keyword) = all
+        requested-attributes (1setOf keyword) = job-id,job-name,job-state,job-state-reasons,job-impressions-completed,time-at-creation,time-at-completed
+    Get all jobs                                                         [PASS]
+        RECEIVED: 86 bytes in response
+        status-code = successful-ok (successful-ok)
+        attributes-charset (charset) = utf-8
+        attributes-natural-language (naturalLanguage) = en
+        limit (integer) = 500

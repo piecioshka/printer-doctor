@@ -1,0 +1,2 @@
+E [23/Nov/2026:22:02:49 +0100] [Job 374] Unable to send data to printer.
+E [23/Nov/2026:22:10:11 +0100] [Job 377] Job held by \"jdoe\".
