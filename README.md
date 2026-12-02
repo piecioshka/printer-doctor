@@ -19,9 +19,19 @@ Checks the print queue, the printer connection and what the printer last reporte
 
 </div>
 
-![Printer Doctor Overview: the verdict and one row per printer and scanner](docs/screenshots/home.png)
+![Printer Doctor: find out why your printer stopped printing](docs/banner.png)
 
-![Printer Doctor device tab: toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
+## Why Printer Doctor? 💡
+
+**The printer just sits there and macOS says nothing useful.** The job disappears from the queue or hangs in it forever, a light blinks on the printer, and System Settings shows "Idle". Is it the toner, the cable, a stopped queue or a stuck job?
+
+Printer Doctor reads everything your Mac already knows about the printer, puts the most serious problem in one sentence and lists the steps to fix it.
+
+## How it works 🔍
+
+1. **Open the app.** It checks every printer and scanner your Mac knows about, with no setup and no drivers to install.
+2. **Read the verdict.** The Overview says what is wrong, from the most serious problem found, with the steps to fix it.
+3. **Print a test page** when the status is old. The printer only reports its state while printing, so one page refreshes the diagnosis.
 
 ## Features ✨
 
@@ -42,6 +52,16 @@ Checks the print queue, the printer connection and what the printer last reporte
 - 🗑️ Uninstall from the settings _(moves the app and all its data to the Trash in one dated folder)_
 - 🏷️ Version (`v0.1.0`) and build always visible _(top bar and About)_
 <!-- prettier-ignore-end -->
+
+## Screenshots 📸
+
+**Get the verdict first.** One card says why the printer does not print and what to do, with one row per printer and scanner below it.
+
+![Printer Doctor Overview: the verdict and one row per printer and scanner](docs/screenshots/home.png)
+
+**See every check.** Toner level, findings with the printer codes, what passed, and a Print test page button.
+
+![Printer Doctor device tab: toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
 
 ## Requirements 💻
 
