@@ -87,7 +87,7 @@ English is the default and the system language is never consulted. Dictionaries 
 - `after-test-page/` is an overlay: after the fixture test page "prints", its files replace the same-named files of the scenario, so the diagnosis shows fresh data.
 - `@NOW@` in a fixture file is replaced with the current time when the file is read, so dates stay fresh (`src/system/collect.js`).
 
-`scripts/capture-fixtures.sh <scenario>` records the current system into `test/fixtures/<scenario>/` and anonymizes it (serial numbers, host names, user names, home paths and UUIDs). Check the result by hand before committing.
+`scripts/capture-fixtures.sh <scenario>` records the current system into `test/fixtures/<scenario>/` and anonymizes it (serial numbers, host names, user names, home and repo paths and UUIDs). Check the result by hand before committing.
 
 ## Settings
 
@@ -104,3 +104,7 @@ Uninstall only works in the packaged app: a development run disables the button 
 - `APP_DATA_DIR`: an isolated `userData` in `tmp/e2e/`. With it, the Data list and Uninstall never touch the system locations of a real install (`~/Library/Preferences`, `Caches`, `Logs`).
 
 CI runs `npm run ci` on `ubuntu-latest` under `xvfb-run`, and `.husky/pre-push` runs the same `npm run ci` locally.
+
+## Releasing
+
+Bump the version with `npm version <patch|minor|major>` and push the tag (`git push --follow-tags`). The `Release` workflow (`.github/workflows/release.yml`) builds the app on `macos-latest` for `arm64` and `x64`, ad hoc signed, and creates a GitHub release with the `.dmg` and `.zip` files and generated notes.

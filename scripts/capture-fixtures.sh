@@ -40,6 +40,8 @@ escape() { printf '%s' "$1" | sed 's/[][\.*^$/|]/\\&/g'; }
 for f in "$out"/*.txt; do
   for s in $serials; do sed -i '' "s/$(escape "$s")/X00000A0B000000/g" "$f"; done
   while IFS= read -r h; do sed -i '' "s/$(escape "$h")/example-mac/g" "$f"; done <<< "$hosts"
+  # The repo path first, so the folders between home and the repo do not leak.
+  sed -i '' "s/$(escape "$root")/\/Users\/jdoe\/printer-doctor/g" "$f"
   sed -i '' "s/$(escape "$HOME")/\/Users\/jdoe/g" "$f"
   sed -i '' "s/$(escape "$USER")/jdoe/g" "$f"
   [ -n "$fullname" ] && sed -i '' "s/$(escape "$fullname")/John Doe/g" "$f"
