@@ -149,6 +149,17 @@ test("lists every device on the Overview, scanners too", async () => {
   await expect(page.locator(".printer")).toHaveCount(0);
 });
 
+test("highlights an Overview row under the pointer", async () => {
+  launched = await launch({ fixtures: "toner-empty" });
+  const { page } = launched;
+  const row = page.locator("#devices .device-row").first();
+  const background = () => row.evaluate((node) => getComputedStyle(node).backgroundColor);
+  await expect(row).toBeVisible();
+  const idle = await background();
+  await row.hover();
+  await expect.poll(background).not.toBe(idle);
+});
+
 test("offers to release a held job one by one", async () => {
   launched = await launch({ fixtures: "held-job" });
   const { page } = launched;

@@ -657,10 +657,16 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  /* Side padding gives the hover background room; the negative margin keeps the text aligned. */
+  margin: 0 -8px;
+  padding: 8px;
   border-bottom: 1px solid var(--border);
   color: var(--fg);
   text-decoration: none;
+}
+
+.device-row:hover {
+  background: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .device-row-name {
