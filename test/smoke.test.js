@@ -1,3 +1,3 @@
-test("package version is the initial one", () => {
-  expect(require("../package.json").version).toBe("0.1.0");
+test("package version is a plain semver version", () => {
+  expect(require("../package.json").version).toMatch(/^\d+\.\d+\.\d+$/);
 });
