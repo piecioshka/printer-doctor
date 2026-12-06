@@ -37,12 +37,17 @@ async function main() {
   const tmpRoot = path.join(ROOT, "tmp", "screenshots");
   mkdirSync(tmpRoot, { recursive: true });
   const dataDir = path.join(mkdtempSync(path.join(tmpRoot, "run-")), "user-data");
-  const args = process.platform === "linux" ? [".", "--no-sandbox"] : ["."];
+  // A hidden window has no display to take the Retina scale from, so it is forced to 2x.
+  const args = [".", "--force-device-scale-factor=2", ...(process.platform === "linux" ? ["--no-sandbox"] : [])];
   const app = await electron.launch({ args, cwd: ROOT, env: cleanEnv(dataDir) });
   try {
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1200, 480));
+    // A window off screen gets classic scrollbars; a screenshot is what the app looks like with overlay ones.
+    await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0].webContents.insertCSS("::-webkit-scrollbar { display: none; }"),
+    );
     await page.waitForSelector("text=/toner/i");
     await shoot(app, page, "home.png");
     await page
