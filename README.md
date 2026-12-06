@@ -11,7 +11,7 @@ Checks the print queue, the printer connection and what the printer last reporte
 <!-- prettier-ignore-start -->
 [![github-ci](https://github.com/piecioshka/printer-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/piecioshka/printer-doctor/actions/workflows/ci.yml)
 [![release](https://github.com/piecioshka/printer-doctor/actions/workflows/release.yml/badge.svg)](https://github.com/piecioshka/printer-doctor/actions/workflows/release.yml)
-![version](https://img.shields.io/badge/version-0.1.0-orange.svg)
+![version](https://img.shields.io/badge/version-1.0.0-orange.svg)
 [![Platforms](https://img.shields.io/badge/platforms-macOS-lightgrey?logo=apple)](#requirements-)
 [![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://piecioshka.mit-license.org)
@@ -50,7 +50,7 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 👀 Read-only _(it only looks at the system; the one exception is the test page you confirm)_
 - 🔒 Nothing leaves your Mac _(no telemetry, no accounts)_
 - 🗑️ Uninstall from the settings _(moves the app and all its data to the Trash in one dated folder)_
-- 🏷️ Version (`v0.1.0`) and build always visible _(top bar and About)_
+- 🏷️ Version (`v1.0.0`) and build always visible _(top bar and About)_
 <!-- prettier-ignore-end -->
 
 ## Screenshots 📸

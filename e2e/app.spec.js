@@ -5,7 +5,7 @@ const { test, expect } = require("@playwright/test");
 const { launch } = require("./helpers");
 
 const pkg = JSON.parse(readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
-// The version is always shown with the `v` prefix, e.g. `v0.1.0`.
+// The version is always shown with the `v` prefix, e.g. `v1.0.0`.
 const version = `v${pkg.version}`;
 
 let launched;
