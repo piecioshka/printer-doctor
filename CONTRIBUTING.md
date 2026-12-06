@@ -73,7 +73,7 @@ Files the app ships and hands to `lp` or `ipptool` are listed once in `src/syste
 
 ## Keyboard shortcuts
 
-`src/renderer/shortcuts.js` keeps every shortcut in one `SHORTCUTS` list (labels are i18n keys); the `?` cheat sheet (a native `<dialog>`) is built from it, so a new shortcut is added there once. `⌘1`-`⌘9` select a tab, `⌃⇥` and `⌃⇧⇥` step through tabs, `?` opens the cheat sheet outside text fields. Settings (`⌘,`) is an accelerator of the application menu (`src/features/menu.feature.js`).
+`src/renderer/shortcuts.js` keeps every shortcut in one `SHORTCUTS` list (labels are i18n keys); the `?` cheat sheet (a native `<dialog>`) is built from it, so a new shortcut is added there once. `⌘1`-`⌘9` select a tab, `?` opens the cheat sheet outside text fields. Settings (`⌘,`) is an accelerator of the application menu (`src/features/menu.feature.js`).
 
 ## Languages
 

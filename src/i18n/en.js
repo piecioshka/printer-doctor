@@ -211,8 +211,6 @@
   "shortcuts.title": "Keyboard shortcuts",
   "shortcuts.settings": "Settings",
   "shortcuts.selectTab": "Select tab 1-9",
-  "shortcuts.nextTab": "Next tab",
-  "shortcuts.previousTab": "Previous tab",
   "shortcuts.cheatSheet": "Keyboard shortcuts",
   "shortcuts.close": "Close",
   "view.reported": "Reported {date}",

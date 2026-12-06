@@ -7,8 +7,6 @@
   const SHORTCUTS = [
     { label: "shortcuts.settings", keys: ["⌘", ","] },
     { label: "shortcuts.selectTab", keys: ["⌘", "1-9"] },
-    { label: "shortcuts.nextTab", keys: ["⌃", "⇥"] },
-    { label: "shortcuts.previousTab", keys: ["⌃", "⇧", "⇥"] },
     { label: "shortcuts.cheatSheet", keys: ["?"] },
     { label: "shortcuts.close", keys: ["Esc"] },
   ];
@@ -31,11 +29,8 @@
   const isTextField = (element) =>
     element instanceof HTMLElement && (element.isContentEditable || element.matches("input, textarea, select"));
 
-  /** The tab shortcut for a key event: a number to select, or a step, or null. */
+  /** The tab shortcut for a key event: the index of the tab to select, or null. */
   function tabAction(event) {
-    if (event.key === "Tab" && event.ctrlKey && !event.metaKey && !event.altKey) {
-      return { step: event.shiftKey ? -1 : 1 };
-    }
     if (event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key)) {
       return { select: Number(event.key) - 1 };
     }
@@ -53,11 +48,7 @@
     const action = tabAction(event);
     if (action) {
       event.preventDefault();
-      if (action.step) {
-        window.Tabs.step(action.step);
-      } else {
-        window.Tabs.select(action.select);
-      }
+      window.Tabs.select(action.select);
       return;
     }
     if (

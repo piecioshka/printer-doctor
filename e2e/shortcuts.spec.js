@@ -50,8 +50,6 @@ test("? opens the cheat sheet with every shortcut, Esc closes it and returns foc
   expect(rows).toEqual([
     { label: "Settings", keys: "⌘ ," },
     { label: "Select tab 1-9", keys: "⌘ 1-9" },
-    { label: "Next tab", keys: "⌃ ⇥" },
-    { label: "Previous tab", keys: "⌃ ⇧ ⇥" },
     { label: "Keyboard shortcuts", keys: "?" },
     { label: "Close", keys: "Esc" },
   ]);
@@ -85,18 +83,11 @@ test("Cmd+2 selects the second tab, Cmd+1 goes back to Overview, Cmd+9 does noth
   await expect(page.locator("#page-home")).toBeVisible();
 });
 
-test("Ctrl+Tab and Ctrl+Shift+Tab cycle through the tabs with wrap-around", async () => {
+test("Ctrl+Tab and Ctrl+Shift+Tab do not switch tabs", async () => {
   const { page } = launched;
   await page.keyboard.press("Control+Tab");
-  await expect(selected(page)).toHaveText("Brother HL-1210W series");
-  await page.keyboard.press("Control+Tab");
-  await expect(selected(page)).toHaveText("Canon LiDE 400");
-  await page.keyboard.press("Control+Tab");
+  await page.keyboard.press("Control+Shift+Tab");
   await expect(selected(page)).toHaveText("Overview");
-  await page.keyboard.press("Control+Shift+Tab");
-  await expect(selected(page)).toHaveText("Canon LiDE 400");
-  await page.keyboard.press("Control+Shift+Tab");
-  await expect(selected(page)).toHaveText("Brother HL-1210W series");
 });
 
 test("tab shortcuts do nothing behind the open cheat sheet", async () => {
@@ -104,7 +95,6 @@ test("tab shortcuts do nothing behind the open cheat sheet", async () => {
   await page.keyboard.press("?");
   await expect(page.locator("dialog.shortcuts")).toBeVisible();
   await page.keyboard.press("Meta+2");
-  await page.keyboard.press("Control+Tab");
   await expect(selected(page)).toHaveText("Overview");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Meta+2");

@@ -132,16 +132,5 @@
     }
   }
 
-  /** Goes `delta` tabs away from the active one, wrapping around; from a page without a tab, starts at either end. */
-  function step(delta) {
-    const count = state.tabs.length;
-    if (count === 0) {
-      return;
-    }
-    const current = state.tabs.findIndex((tab) => tab.id === state.activeId);
-    const target = current === -1 ? (delta > 0 ? 0 : count - 1) : (current + delta + count) % count;
-    select(target);
-  }
-
-  window.Tabs = { render, select, step, layout };
+  window.Tabs = { render, select, layout };
 })();

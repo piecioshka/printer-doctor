@@ -1,6 +1,6 @@
 "use strict";
 
-/** A desktop app is not a web page: Tab does not move between controls (Ctrl+Tab switches tabs). */
+/** A desktop app is not a web page: Tab does not move between controls. */
 function disableTabNavigation() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Tab") {

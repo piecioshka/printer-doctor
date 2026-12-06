@@ -44,7 +44,7 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 🪫 Toner level and printer warnings _(as last reported by the printer, with the date it reported them)_
 - 📜 Last 20 jobs per queue _(state and pages actually printed, so a stuck or held job stands out)_
 - 🔌 Connection checks _(a printer that is unplugged, off or stopped in the print queue)_
-- ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `⌃⇥` and `⌃⇧⇥` next and previous tab, `?` cheat sheet)_
+- ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `?` cheat sheet)_
 - 🌍 English and Polish _(English by default, switch with the flag button or in Settings > Language)_
 - 🖥️ Uses the full window width _(scanner tabs show basic info only)_
 - 👀 Read-only _(it only looks at the system; the one exception is the test page you confirm)_

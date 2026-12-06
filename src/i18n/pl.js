@@ -204,8 +204,6 @@ module.exports = {
   "shortcuts.title": "Skróty klawiszowe",
   "shortcuts.settings": "Ustawienia",
   "shortcuts.selectTab": "Wybierz kartę 1-9",
-  "shortcuts.nextTab": "Następna karta",
-  "shortcuts.previousTab": "Poprzednia karta",
   "shortcuts.cheatSheet": "Skróty klawiszowe",
   "shortcuts.close": "Zamknij",
   "view.reported": "Zgłoszono {date}",

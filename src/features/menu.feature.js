@@ -6,7 +6,7 @@ const { showWindow } = require("./window.feature");
 /**
  * The application menu in `lang`: standard macOS roles plus "Settings…" (⌘,), which opens the
  * settings view from anywhere in the app. Every label is set explicitly, so the menu follows the
- * app's language and not the system's. Tab shortcuts (⌘1-⌘9, ⌃⇥, ⌃⇧⇥) are handled in the renderer,
+ * app's language and not the system's. Tab shortcuts (⌘1-⌘9) are handled in the renderer,
  * see src/renderer/shortcuts.js.
  */
 function createMenu(lang = DEFAULT_LANGUAGE) {
