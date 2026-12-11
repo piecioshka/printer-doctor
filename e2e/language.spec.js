@@ -20,7 +20,7 @@ test("starts in English even when the system language is Polish", async () => {
   const { app, page } = launched;
   await expect(verdictText(page)).toHaveText("Toner is empty");
   await expect(page.locator(".language-toggle")).toHaveCount(0);
-  await expect(page.locator("#refresh")).toHaveText("Refresh");
+  await expect(page.locator("#refresh")).toHaveText("Refresh devices");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(await settingsLabel(app)).toBe("Settings…");
 });
@@ -32,7 +32,7 @@ test("Settings > Language switches the UI, the diagnosis and the menu to Polish,
   await switchLanguage(page, "pl");
 
   await expect(verdictText(page)).toHaveText("Toner jest pusty");
-  await expect(page.locator("#refresh")).toHaveText("Odśwież");
+  await expect(page.locator("#refresh")).toHaveText("Odśwież urządzenia");
   await expect(page.locator(".page-title").first()).toHaveText("Diagnoza");
   await expect(page.locator(".topbar-link")).toHaveText("Ustawienia");
   await expect(page.locator(".tabs .tab .tab-label").first()).toHaveText("Przegląd");
@@ -72,7 +72,7 @@ test("Settings > Language switches the UI, the diagnosis and the menu to Polish,
       const pending = document.documentElement.classList.contains("i18n-pending");
       const refresh = document.querySelector("#refresh");
       if (refresh && !pending) {
-        window.seen.refresh.push(refresh.textContent);
+        window.seen.refresh.push(refresh.textContent.trim());
       }
     }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
   });
@@ -81,7 +81,7 @@ test("Settings > Language switches the UI, the diagnosis and the menu to Polish,
   const seen = await restarted.page.evaluate(() => window.seen);
   expect(seen.verdicts.length).toBeGreaterThan(0);
   expect(new Set(seen.verdicts)).toEqual(new Set(["Toner jest pusty"]));
-  expect(seen.refresh).not.toContain("Refresh");
+  expect(seen.refresh).not.toContain("Refresh devices");
 });
 
 test("the Language section in Settings switches back to English", async () => {
@@ -165,7 +165,7 @@ test("falls back to built-in English texts when the dictionary cannot be loaded"
   });
   await page.reload();
   await expect(verdictText(page)).toHaveText("Toner is empty");
-  await expect(page.locator("#refresh")).toHaveText("Refresh");
+  await expect(page.locator("#refresh")).toHaveText("Refresh devices");
   await expect(page.locator(".tabs .tab .tab-label").first()).toHaveText("Overview");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).not.toHaveClass(/i18n-pending/);

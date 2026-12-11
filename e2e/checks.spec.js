@@ -108,7 +108,7 @@ test("keeps the Polish wording and one text color for every title", async () => 
   launched = await launch({ fixtures: "healthy" });
   const { page } = launched;
   await switchLanguage(page, "pl");
-  await expect(page.locator("#refresh")).toHaveText("Odśwież");
+  await expect(page.locator("#refresh")).toHaveText("Odśwież urządzenia");
   await openPrinter(page);
   const findings = await diagnosis(page, "pl");
   const passed = findings.filter((finding) => finding.severity === "ok");

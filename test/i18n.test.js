@@ -38,7 +38,7 @@ describe("translate", () => {
   });
 
   it("uses English for an unknown language, then the key itself", () => {
-    expect(translate("de", "home.refresh")).toBe("Refresh");
+    expect(translate("de", "home.refresh")).toBe("Refresh devices");
     expect(translate("pl", "no.such.key")).toBe("no.such.key");
   });
 
@@ -58,7 +58,7 @@ describe("translate", () => {
   });
 
   it("gives the renderer a full dictionary with English filling the gaps", () => {
-    expect(dictionary("pl")["home.refresh"]).toBe("Odśwież");
+    expect(dictionary("pl")["home.refresh"]).toBe("Odśwież urządzenia");
     expect(Object.keys(dictionary("pl")).sort()).toEqual(Object.keys(en).sort());
     expect(dictionary("xx")).toEqual(en);
   });

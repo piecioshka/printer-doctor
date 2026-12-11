@@ -219,28 +219,48 @@ function scanNote(result) {
 }
 
 function renderRefreshLabel() {
-  document.getElementById("refresh").textContent = t(refreshing ? "home.refreshing" : "home.refresh");
+  document.getElementById("refresh-label").textContent = t(refreshing ? "home.refreshing" : "home.refresh");
 }
 
-async function refresh() {
+/** How often the window looks at the devices on its own, e.g. to notice an unplugged cable. */
+const AUTO_REFRESH_MS = 5000;
+// The last diagnosis without its time: an automatic check that finds the same leaves the page alone.
+let lastSignature = null;
+const signatureOf = (result) => JSON.stringify({ ...result, checkedAt: null });
+
+/**
+ * Runs the diagnosis and draws it. A `silent` pass is the automatic one: the Refresh button stays
+ * as it is, and when nothing changed only the "Checked" time moves, so nothing under the pointer
+ * (a tooltip, an open list, a "Copied" label) is rebuilt every few seconds.
+ */
+async function refresh({ silent = false } = {}) {
   if (refreshing) {
     // Ask for one more pass, so a caller that needs fresh data is never answered with older data.
-    refreshQueued = true;
+    refreshQueued = refreshQueued || !silent;
     return;
   }
   refreshing = true;
+  let changed = true;
   const button = document.getElementById("refresh");
-  renderRefreshLabel();
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
+  if (!silent) {
+    renderRefreshLabel();
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  }
   const checked = document.getElementById("checked");
   const list = document.getElementById("devices");
   const verdict = document.getElementById("verdict");
   try {
     const result = await window.app.diagnose(window.I18n.lang);
+    const signature = signatureOf(result);
+    changed = !silent || signature !== lastSignature;
+    lastSignature = signature;
     view.result = result;
     checked.textContent = t("home.checked", { date: View.formatDate(result.checkedAt) });
     checked.dataset.checkedAt = result.checkedAt;
+    if (!changed) {
+      return;
+    }
     // A problem of one device is told on its own tab (its row here carries the status tag), so
     // the Overview banner only shows what no device owns, like "No printers are set up".
     if (result.verdict.severity === "ok" || result.verdict.deviceId) {
@@ -252,6 +272,8 @@ async function refresh() {
     list.replaceChildren(...result.devices.map((device) => View.renderDeviceRow(device, deviceHref(device))));
   } catch {
     // Never leave an older diagnosis on screen next to the error.
+    changed = true;
+    lastSignature = null;
     view.result = null;
     list.replaceChildren();
     checked.textContent = "";
@@ -259,7 +281,9 @@ async function refresh() {
     View.renderVerdict(verdict, { severity: "error", text: t("home.failed") });
   } finally {
     view.loaded = true;
-    render();
+    if (changed) {
+      render();
+    }
     refreshing = false;
     renderRefreshLabel();
     button.disabled = false;
@@ -269,6 +293,17 @@ async function refresh() {
       refresh();
     }
   }
+}
+
+/**
+ * The automatic check: only while the window can be seen (an app left in the menu bar asks the
+ * system nothing) and while no test page or scan is running, since those refresh when they end.
+ */
+function autoRefresh() {
+  if (document.hidden || testPageUi.busy.size > 0 || scanUi.busy.size > 0) {
+    return;
+  }
+  refresh({ silent: true });
 }
 
 async function printTestPage(queue) {
@@ -358,8 +393,12 @@ async function start() {
   document.addEventListener("click", handleLanguageClick);
   document.addEventListener("toggle", handleChecksToggle, true);
   document.addEventListener("i18n:change", handleLanguageChange);
-  document.getElementById("refresh").addEventListener("click", refresh);
-  window.addEventListener("focus", refresh);
+  const refreshButton = document.getElementById("refresh");
+  // The pictogram turns while the button is busy (styles.css).
+  refreshButton.prepend(window.Icons.create("refresh-cw", "button-icon button-icon-spin"));
+  refreshButton.addEventListener("click", () => refresh());
+  window.addEventListener("focus", () => refresh());
+  setInterval(autoRefresh, AUTO_REFRESH_MS);
   window.addEventListener("hashchange", render);
   render();
   renderInfo();

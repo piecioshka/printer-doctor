@@ -45,6 +45,7 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 📠 Scan document and Scan photo buttons in the scanner header _(a 300 dpi PDF or a 600 dpi JPEG of the whole glass, saved where you choose, with Show in Finder)_
 - 🪫 Toner level and printer warnings _(as last reported by the printer, with the date it reported them)_
 - 📜 Last 20 jobs per queue _(state and pages actually printed, so a stuck or held job stands out)_
+- 🔄 Notices changes on its own _(looks at the devices every 5 seconds while the window is open, so an unplugged cable shows up without a click)_
 - 🔌 Connection checks _(a printer that is unplugged, off or stopped in the print queue)_
 - ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `?` cheat sheet)_
 - 🚀 Launch at login _(a checkbox in Settings > Startup, off by default)_

@@ -109,9 +109,13 @@ The settings view ends with three sections, in this order: **Data** (every place
 
 "Launch at login" adds the app to the system's login items (`app.setLoginItemSettings`) and the checkbox shows what the system answered. Like Uninstall it only works in the packaged app: a development run is Electron's own bundle, so the checkbox is disabled and the main process refuses. `APP_LOGIN_ITEM=stub` (tests) keeps the value in memory, so a test never registers a login item.
 
+## Refreshing
+
+The diagnosis runs at start, on "Refresh devices", when the window gets focus, after a test page and, on its own, every 5 s (`AUTO_REFRESH_MS` in `src/renderer/app.js`), so an unplugged cable shows up without a click. The automatic pass is silent: the button does not change, and when the diagnosis is the same as the last one (compared without its time) only the "Checked" time moves and no node is rebuilt. It is skipped while the window is hidden (`document.hidden`, e.g. closed to the menu bar) and while a test page or a scan is running.
+
 ## Controls
 
-A button (`.button`) is a filled box with a border, a slight shadow and a darker background on hover; an action on a device header also carries a pictogram (`.button-with-icon`, icons in `src/renderer/icons.js`). A status label (`.badge`) is a flat pill tinted with its severity color, without a border, so it is never mistaken for a button. The window itself never scrolls: only `.page` does, so the top bar keeps its width on every page.
+A button (`.button`) is a filled box with a border, a slight shadow and a darker background on hover; an action on a device header also carries a pictogram (`.button-with-icon`, icons in `src/renderer/icons.js`). A status label (`.badge`) is a flat pill tinted with its severity color, without a border, so it is never mistaken for a button. Whatever can be clicked shows the hand cursor; a disabled control keeps the arrow. The pictogram of "Refresh devices" turns while the button is busy. The window itself never scrolls: only `.page` does, so the top bar keeps its width on every page.
 
 Uninstall only works in the packaged app: a development run disables the button and the main process refuses. It asks with a native dialog (Cancel is the default), moves every location to the Trash in one dated folder and quits.
 

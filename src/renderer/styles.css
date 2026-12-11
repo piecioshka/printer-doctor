@@ -381,6 +381,29 @@ body {
   background: color-mix(in srgb, var(--danger) 14%, var(--bg));
 }
 
+.button[aria-busy="true"] .button-icon-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Whatever can be clicked shows the hand; a disabled button keeps the arrow. */
+.button:not(:disabled),
+.tab,
+.tabs-more,
+.tabs-menu-item,
+.topbar-link,
+.device-row,
+.checkbox:not(:has(:disabled)),
+.checkbox-input:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
 .checkbox {
   display: inline-flex;
   align-items: center;
@@ -749,7 +772,6 @@ body {
 /* One text color: the rows below carry the status colors. */
 .checks-summary {
   margin: 8px 0 0;
-  cursor: default;
   font-weight: 600;
   color: var(--fg);
 }
@@ -759,7 +781,6 @@ body {
 }
 
 .queue-summary {
-  cursor: default;
   font-weight: 600;
 }
 

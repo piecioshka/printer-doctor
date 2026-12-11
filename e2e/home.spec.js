@@ -59,7 +59,7 @@ test("shows a busy state while refreshing", async () => {
   launched = await launch({ fixtures: "healthy" });
   const { page } = launched;
   const button = page.locator("#refresh");
-  await expect(button).toHaveText("Refresh");
+  await expect(button).toHaveText("Refresh devices");
   await expect(page.locator("#checked")).toHaveAttribute("data-checked-at", /.+/);
   // The diagnosis is fast, so record every state the button goes through.
   await page.evaluate(() => {
@@ -67,7 +67,7 @@ test("shows a busy state while refreshing", async () => {
     window.__states = [];
     const record = () =>
       window.__states.push({
-        text: target.textContent,
+        text: target.textContent.trim(),
         busy: target.getAttribute("aria-busy"),
         disabled: target.disabled,
       });
@@ -79,9 +79,9 @@ test("shows a busy state while refreshing", async () => {
     });
   });
   await button.click();
-  await expect(button).toHaveText("Refresh");
+  await expect(button).toHaveText("Refresh devices");
   const states = await page.evaluate(() => window.__states);
-  expect(states).toContainEqual({ text: "Refreshing…", busy: "true", disabled: true });
+  expect(states).toContainEqual({ text: "Refreshing devices…", busy: "true", disabled: true });
   await expect(button).not.toHaveAttribute("aria-busy", "true");
   await expect(button).toBeEnabled();
 });
