@@ -397,7 +397,8 @@ async function start() {
   // The pictogram turns while the button is busy (styles.css).
   refreshButton.prepend(window.Icons.create("refresh-cw", "button-icon button-icon-spin"));
   refreshButton.addEventListener("click", () => refresh());
-  window.addEventListener("focus", () => refresh());
+  // Coming back to the window is not a request: look quietly and redraw only what changed.
+  window.addEventListener("focus", () => refresh({ silent: true }));
   setInterval(autoRefresh, AUTO_REFRESH_MS);
   window.addEventListener("hashchange", render);
   render();

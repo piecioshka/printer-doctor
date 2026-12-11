@@ -159,7 +159,14 @@ test("words the buttons and the note in Polish", async () => {
 
 test("darkens every kind of button on hover, but not a disabled one", async () => {
   launched = await launch({ fixtures: "ready" });
-  const { page } = launched;
+  const { app, page } = launched;
+  // This scenario reports "just now" on every check, which redraws the page; a redraw under the
+  // pointer would move the control being hovered, so the diagnosis is frozen first.
+  const frozen = await page.evaluate(() => window.app.diagnose("en"));
+  await app.evaluate(({ ipcMain }, answer) => {
+    ipcMain.removeHandler("diagnosis:run");
+    ipcMain.handle("diagnosis:run", () => answer);
+  }, frozen);
   const background = (locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
   const darkensOnHover = async (control) => {
     const idle = await background(control);

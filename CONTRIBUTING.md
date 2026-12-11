@@ -111,7 +111,7 @@ The settings view ends with three sections, in this order: **Data** (every place
 
 ## Refreshing
 
-The diagnosis runs at start, on "Refresh devices", when the window gets focus, after a test page and, on its own, every 5 s (`AUTO_REFRESH_MS` in `src/renderer/app.js`), so an unplugged cable shows up without a click. The automatic pass is silent: the button does not change, and when the diagnosis is the same as the last one (compared without its time) only the "Checked" time moves and no node is rebuilt. It is skipped while the window is hidden (`document.hidden`, e.g. closed to the menu bar) and while a test page or a scan is running.
+The diagnosis runs at start, on "Refresh devices", when the window gets focus, after a test page and, on its own, every 5 s (`AUTO_REFRESH_MS` in `src/renderer/app.js`), so an unplugged cable shows up without a click. The focus and automatic passes are silent: the button does not change, and when the diagnosis is the same as the last one (compared without its time) only the "Checked" time moves and no node is rebuilt. It is skipped while the window is hidden (`document.hidden`, e.g. closed to the menu bar) and while a test page or a scan is running.
 
 ## Controls
 
