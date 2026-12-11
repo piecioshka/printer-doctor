@@ -43,6 +43,17 @@
 
       <!-- App-specific settings go here, above Data, Uninstall and About. -->
 
+      <section class="settings-section" id="settings-startup">
+        <h3 class="settings-heading" data-i18n="settings.startup.heading">Startup</h3>
+        <label class="checkbox">
+          <input class="checkbox-input" id="launch-at-login" type="checkbox" disabled />
+          <span data-i18n="settings.startup.launchAtLogin">Launch at login</span>
+        </label>
+        <p class="muted settings-note" id="launch-at-login-note" hidden data-i18n="settings.uninstall.unavailable">
+          Available in the installed app only.
+        </p>
+      </section>
+
       <section class="settings-section settings-language" id="settings-language">
         <h3 class="settings-heading" data-i18n="settings.language.heading">Language</h3>
         <div class="language-options">

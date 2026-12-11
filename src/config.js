@@ -10,6 +10,8 @@ module.exports = {
   headless: process.env.APP_HEADLESS === "1",
   /** Test hook: an isolated data folder (in `tmp/`) instead of the real `userData`. */
   dataDir: process.env.APP_DATA_DIR || null,
+  /** Test hook: `stub` keeps "launch at login" in memory, so a test never registers a login item. */
+  loginItemStub: process.env.APP_LOGIN_ITEM === "stub",
   /** Test hook: read printer state from a fixture directory instead of the system. */
   fixturesDir: process.env.PRINTER_DOCTOR_FIXTURES || null,
   appIconPath: path.join(root, "icons", "app-icon.png"),

@@ -187,6 +187,8 @@ module.exports = {
   "home.checked": "Sprawdzono {date}",
   "home.failed": "Nie udało się przeprowadzić diagnozy",
   "settings.title": "Ustawienia",
+  "settings.startup.heading": "Uruchamianie",
+  "settings.startup.launchAtLogin": "Uruchamiaj razem z systemem",
   "settings.language.heading": "Język",
   "settings.data.heading": "Dane",
   "settings.data.note": "Wszystko zostaje na tym komputerze, w folderach poniżej.",

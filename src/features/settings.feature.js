@@ -4,7 +4,7 @@ const { mkdir, mkdtemp, rename, rm } = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { app, dialog, ipcMain, shell } = require("electron");
-const { appName, bundleId, dataDir } = require("../config");
+const { appName, bundleId, dataDir, loginItemStub } = require("../config");
 const { getWindow } = require("./window.feature");
 const { getLanguage } = require("./language.feature");
 const { translator } = require("../i18n");
@@ -21,12 +21,39 @@ const {
 const isolated = Boolean(dataDir);
 const build = formatBuild(readBuildInfo(path.join(__dirname, "..")));
 
+/** The stubbed "launch at login" value of a test run. */
+const loginItem = { enabled: false };
+
+/** A development run is Electron's own bundle: registering it would open Electron at login, not the app. */
+function canLaunchAtLogin() {
+  return app.isPackaged || loginItemStub;
+}
+
+function launchesAtLogin() {
+  return loginItemStub ? loginItem.enabled : app.getLoginItemSettings().openAtLogin;
+}
+
+/** Adds the app to the system's login items or removes it; answers with what the system says now. */
+function setLaunchAtLogin(enabled) {
+  if (!canLaunchAtLogin()) {
+    throw new Error("Only the packaged app can launch at login");
+  }
+  if (loginItemStub) {
+    loginItem.enabled = enabled === true;
+  } else {
+    app.setLoginItemSettings({ openAtLogin: enabled === true });
+  }
+  return launchesAtLogin();
+}
+
 function appInfo() {
   return {
     name: appName,
     version: app.getVersion(),
     build,
     canUninstall: app.isPackaged && bundlePath(app.getPath("exe")) !== null,
+    canLaunchAtLogin: canLaunchAtLogin(),
+    launchAtLogin: canLaunchAtLogin() && launchesAtLogin(),
   };
 }
 
@@ -124,6 +151,7 @@ function registerSettings() {
   ipcMain.handle("app:locations", () => locations());
   ipcMain.handle("app:reveal-location", (_event, target) => revealLocation(target));
   ipcMain.handle("app:uninstall", () => uninstall());
+  ipcMain.handle("app:set-launch-at-login", (_event, enabled) => setLaunchAtLogin(enabled));
 }
 
 module.exports = { registerSettings };

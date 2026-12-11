@@ -155,31 +155,50 @@ test("words the buttons and the note in Polish", async () => {
   expect(calls[0].defaultPath).toMatch(/Skan \d{4}-/);
 });
 
-test("tints every kind of button on hover, but not a disabled one", async () => {
+test("darkens every kind of button on hover, but not a disabled one", async () => {
   launched = await launch({ fixtures: "ready" });
   const { page } = launched;
   const background = (locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
-  const CLEAR = "rgba(0, 0, 0, 0)";
-  await openScanner(page);
-  const controls = [
-    page.locator(".scan-button").first(),
-    page.locator(".tabs .tab").nth(1),
-    page.locator(".topbar-link"),
-  ];
-  for (const control of controls) {
-    expect(await background(control)).toBe(CLEAR);
+  const darkensOnHover = async (control) => {
+    const idle = await background(control);
     await control.hover();
-    expect(await background(control)).not.toBe(CLEAR);
-  }
+    await expect.poll(() => background(control)).not.toBe(idle);
+  };
+  await openScanner(page);
+  await darkensOnHover(page.locator(".scan-button").first());
+  await darkensOnHover(page.locator(".tabs .tab").nth(1));
+  await darkensOnHover(page.locator(".topbar-link"));
+  await page.locator(".tabs .tab").nth(1).click();
+  await darkensOnHover(page.locator(".test-page-button"));
   await page.locator(".tabs .tab").first().click();
-  const refresh = page.locator("#refresh");
-  await expect(refresh).toBeEnabled();
-  await refresh.hover();
-  expect(await background(refresh)).not.toBe(CLEAR);
+  await expect(page.locator("#refresh")).toBeEnabled();
+  await darkensOnHover(page.locator("#refresh"));
   await page.locator(".topbar-link").click();
+  await darkensOnHover(page.locator(".language-option").first());
   const uninstall = page.locator("#uninstall");
   await expect(uninstall).toBeVisible();
   await expect(uninstall).toBeDisabled();
+  const idle = await background(uninstall);
   await uninstall.hover({ force: true });
-  expect(await background(uninstall)).toBe(CLEAR);
+  expect(await background(uninstall)).toBe(idle);
+});
+
+test("draws buttons as filled boxes with a border and status labels as flat pills without one", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await page.locator(".tabs .tab").nth(1).click();
+  const look = (locator) =>
+    locator.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { border: style.borderTopWidth, shadow: style.boxShadow, radius: style.borderTopLeftRadius };
+    });
+  const button = await look(page.locator(".printer-head .test-page-button"));
+  const label = await look(page.locator(".printer-head .badge"));
+  expect(button.border).toBe("1px");
+  expect(button.shadow).not.toBe("none");
+  expect(label.border).toBe("0px");
+  expect(label.shadow).toBe("none");
+  expect(label.radius).not.toBe(button.radius);
+  // The print button carries a printer pictogram, like the scan buttons carry theirs.
+  await expect(page.locator(".test-page-button svg.button-icon")).toHaveCount(1);
 });

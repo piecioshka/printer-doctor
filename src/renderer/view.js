@@ -171,12 +171,12 @@
 
   /** Idle label "Print test page", working label "Printing test page…" (disabled, aria-busy). */
   function testPageButton(queue, busy, blocked) {
-    const button = el(
-      "button",
-      "button button-small test-page-button",
-      t(busy ? "testPage.printing" : "testPage.print"),
-    );
+    const button = el("button", "button button-small button-with-icon test-page-button");
     button.type = "button";
+    button.append(
+      window.Icons.create("printer", "button-icon"),
+      el("span", "button-label", t(busy ? "testPage.printing" : "testPage.print")),
+    );
     if (queue) {
       button.dataset.queue = queue;
     } else {

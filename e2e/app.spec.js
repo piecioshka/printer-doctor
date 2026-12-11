@@ -162,3 +162,34 @@ test("shows the app icon right before the name, inside the h1", async () => {
   expect(box.width).toBeLessThanOrEqual(22);
   await expect(page.locator(".topbar-logo")).toHaveText("Printer Doctor");
 });
+
+test("launch at login is off and unavailable when the app runs from source", async () => {
+  const { page } = launched;
+  await page.locator(".topbar-link").click();
+  const box = page.getByLabel("Launch at login");
+  await expect(box).toBeDisabled();
+  await expect(box).not.toBeChecked();
+  await expect(page.locator("#launch-at-login-note")).toHaveText("Available in the installed app only.");
+  const error = await page.evaluate(() => window.app.setLaunchAtLogin(true).catch((reason) => reason.message));
+  expect(error).toContain("Only the packaged app can launch at login");
+});
+
+test("the launch at login checkbox turns it on and off and shows what the system answered", async () => {
+  // The stub keeps the value in memory: a test never adds a login item to this Mac.
+  const run = await launch({ env: { APP_LOGIN_ITEM: "stub" } });
+  try {
+    const { page } = run;
+    await page.locator(".topbar-link").click();
+    const box = page.getByLabel("Launch at login");
+    await expect(box).toBeEnabled();
+    await expect(box).not.toBeChecked();
+    await expect(page.locator("#launch-at-login-note")).toBeHidden();
+    await box.check();
+    await expect.poll(() => page.evaluate(async () => (await window.app.info()).launchAtLogin)).toBe(true);
+    await expect(box).toBeChecked();
+    await box.uncheck();
+    await expect.poll(() => page.evaluate(async () => (await window.app.info()).launchAtLogin)).toBe(false);
+  } finally {
+    await run.app.close();
+  }
+});

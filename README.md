@@ -40,12 +40,14 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 🗂️ A tab per printer and scanner _(plus Overview, each with a printer or scanner icon; tabs that do not fit go behind "»")_
 - 🧰 Compact findings with a fix for each _(date first, the full printer codes, what to do and a command to copy when there is one)_
 - ✅ Every check in one section _(open by default and collapsible, problems first, then what passed, each row tinted with its status)_
+- 🔘 Buttons that look like buttons _(filled, with a pictogram and a hover state; status labels are flat tinted pills)_
 - 🖨️ Print test page button in the printer header _(asks first, sends one page to a queue that can print, waits for the job and refreshes the diagnosis; a failure shows as an error with an icon)_
 - 📠 Scan document and Scan photo buttons in the scanner header _(a 300 dpi PDF or a 600 dpi JPEG of the whole glass, saved where you choose, with Show in Finder)_
 - 🪫 Toner level and printer warnings _(as last reported by the printer, with the date it reported them)_
 - 📜 Last 20 jobs per queue _(state and pages actually printed, so a stuck or held job stands out)_
 - 🔌 Connection checks _(a printer that is unplugged, off or stopped in the print queue)_
 - ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `?` cheat sheet)_
+- 🚀 Launch at login _(a checkbox in Settings > Startup, off by default)_
 - 🌍 English and Polish _(English by default, switch in Settings > Language)_
 - 🖥️ Uses the full window width _(scanner tabs show the scan buttons and basic info)_
 - 👀 Read-only _(it only looks at the system; the exceptions are the test page you confirm and the scans you start)_

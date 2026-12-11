@@ -194,6 +194,8 @@
   "home.checked": "Checked {date}",
   "home.failed": "Could not run the diagnosis",
   "settings.title": "Settings",
+  "settings.startup.heading": "Startup",
+  "settings.startup.launchAtLogin": "Launch at login",
   "settings.language.heading": "Language",
   "settings.data.heading": "Data",
   "settings.data.note": "Everything stays on this computer, in the folders below.",

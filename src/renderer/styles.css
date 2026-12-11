@@ -30,6 +30,10 @@
 
 :root {
   --hover: color-mix(in srgb, var(--fg) 8%, transparent);
+  --button-bg: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  --button-bg-hover: color-mix(in srgb, var(--fg) 12%, var(--bg));
+  --button-bg-active: color-mix(in srgb, var(--fg) 18%, var(--bg));
+  --button-border: color-mix(in srgb, var(--fg) 22%, var(--bg));
 }
 
 * {
@@ -42,7 +46,11 @@ body {
   height: 100%;
 }
 
+/* The window never scrolls: the top bar keeps its full width and only the page below it scrolls. */
 body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg);
   color: var(--fg);
   font:
@@ -71,9 +79,8 @@ body {
 
 /* Top bar: the same 40 px bar on every page, draggable like a title bar. */
 .topbar {
-  position: sticky;
-  top: 0;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   height: var(--topbar-height);
@@ -254,7 +261,10 @@ body {
 
 /* Pages */
 .page {
+  flex: 1;
+  min-height: 0;
   padding: 16px 24px 32px;
+  overflow-y: auto;
 }
 
 .page-title {
@@ -328,15 +338,19 @@ body {
 }
 
 /* Controls */
+/* A button is a filled, raised box; a status label (`.badge`) is a flat tinted pill without a
+   border, so the two are never mistaken for each other. */
 .button {
   flex-shrink: 0;
   height: var(--control-height);
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--button-border);
   border-radius: 6px;
-  background: transparent;
+  background: var(--button-bg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
   color: var(--fg);
   font: inherit;
+  font-weight: 500;
 }
 
 .button:disabled {
@@ -348,20 +362,34 @@ body {
   color: var(--danger);
 }
 
-/* Hover: one tint for every control that can be clicked; a disabled one stays still. */
-.button:hover:not(:disabled),
+/* Hover: every control that can be clicked gets darker; a disabled one stays still. */
+.button:hover:not(:disabled) {
+  background: var(--button-bg-hover);
+}
+
+.button:active:not(:disabled) {
+  background: var(--button-bg-active);
+}
+
 .tab:hover:not([aria-selected="true"]),
 .tabs-more:hover,
 .topbar-link:hover:not(.is-active) {
   background: var(--hover);
 }
 
-.button:active:not(:disabled) {
-  background: var(--border);
+.button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg));
 }
 
-.button-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.checkbox-input {
+  margin: 0;
 }
 
 .button-with-icon {
@@ -467,24 +495,28 @@ body {
   vertical-align: -3px;
 }
 
+/* A status label: a flat tinted pill in the color of its severity. Not a control. */
 .badge {
+  --badge-color: var(--muted);
   margin-left: auto;
-  padding: 0 8px;
-  border: 1px solid var(--border);
+  padding: 1px 9px;
   border-radius: 10px;
+  background: color-mix(in srgb, var(--badge-color) 14%, transparent);
+  color: var(--badge-color);
   font-size: 12px;
+  font-weight: 500;
 }
 
 .badge[data-severity="ok"] {
-  color: var(--ok);
+  --badge-color: var(--ok);
 }
 
 .badge[data-severity="warning"] {
-  color: var(--warning);
+  --badge-color: var(--warning);
 }
 
 .badge[data-severity="error"] {
-  color: var(--danger);
+  --badge-color: var(--danger);
 }
 
 .supplies {

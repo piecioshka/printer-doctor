@@ -160,6 +160,19 @@ async function renderInfo() {
   document.getElementById("app-version").textContent = version;
   document.getElementById("about-version").textContent = version;
   renderBuild();
+  const login = document.getElementById("launch-at-login");
+  login.checked = info.launchAtLogin;
+  login.disabled = !info.canLaunchAtLogin;
+  document.getElementById("launch-at-login-note").hidden = info.canLaunchAtLogin;
+  login.addEventListener("change", async () => {
+    const wanted = login.checked;
+    try {
+      // The box shows what the system answered, not what was clicked.
+      login.checked = await window.app.setLaunchAtLogin(wanted);
+    } catch {
+      login.checked = !wanted;
+    }
+  });
   const button = document.getElementById("uninstall");
   button.disabled = !info.canUninstall;
   document.getElementById("uninstall-note").hidden = info.canUninstall;
@@ -266,7 +279,7 @@ async function printTestPage(queue) {
   testPageUi.busy.add(queue);
   for (const button of document.querySelectorAll(".test-page-button")) {
     if (button.dataset.queue === queue) {
-      button.textContent = t("testPage.printing");
+      button.querySelector(".button-label").textContent = t("testPage.printing");
       button.disabled = true;
       button.setAttribute("aria-busy", "true");
     }

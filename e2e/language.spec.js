@@ -94,7 +94,7 @@ test("the Language section in Settings switches back to English", async () => {
   await expect(section.locator(".settings-heading")).toHaveText("Język");
   // The Language section comes before Data, Uninstall and About.
   const headings = await page.locator("#page-settings .settings-heading").allTextContents();
-  expect(headings).toEqual(["Język", "Dane", "Odinstalowanie", "Informacje"]);
+  expect(headings).toEqual(["Uruchamianie", "Język", "Dane", "Odinstalowanie", "Informacje"]);
   await expect(section.locator("[data-lang='pl']")).toHaveAttribute("aria-pressed", "true");
 
   await section.locator("[data-lang='en']").click();
