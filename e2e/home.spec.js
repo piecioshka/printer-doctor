@@ -270,3 +270,24 @@ test("uses no inline styles", async () => {
   await expect(page.locator(".printer")).toHaveCount(1);
   await expect(page.locator("[style]")).toHaveCount(0);
 });
+
+test("colors the job states: completed green, held amber, the rest by their tone", async () => {
+  launched = await launch({ fixtures: "held-job" });
+  const { page } = launched;
+  await openPrinter(page);
+  await page.locator(".printer .queue-summary").first().click();
+  const cells = page.locator(".printer .jobs tbody td.job-state");
+  await expect(cells.first()).toBeVisible();
+  const colors = await cells.evaluateAll((nodes) =>
+    Object.fromEntries(nodes.map((node) => [node.title, getComputedStyle(node).color])),
+  );
+  const text = await page
+    .locator(".printer .jobs tbody td")
+    .first()
+    .evaluate((td) => getComputedStyle(td).color);
+  expect(colors.completed).toBeDefined();
+  expect(colors["pending-held"]).toBeDefined();
+  expect(new Set([text, colors.completed, colors["pending-held"]]).size).toBe(3);
+  await expect(cells.filter({ hasText: "Completed" }).first()).toHaveAttribute("data-tone", "ok");
+  await expect(cells.filter({ hasText: "Held" }).first()).toHaveAttribute("data-tone", "warning");
+});

@@ -241,6 +241,25 @@
     return wrap;
   }
 
+  /** The color of a job state: done green, failed red, waiting on the user amber, canceled gray. */
+  const JOB_TONES = new Map([
+    ["completed", "ok"],
+    ["aborted", "error"],
+    ["pending-held", "warning"],
+    ["processing-stopped", "warning"],
+    ["canceled", "muted"],
+  ]);
+
+  function jobStateCell(state) {
+    const cell = stateCell(state);
+    cell.className = "job-state";
+    const tone = JOB_TONES.get(state);
+    if (tone) {
+      cell.dataset.tone = tone;
+    }
+    return cell;
+  }
+
   function renderJobs(jobs) {
     if (jobs.length === 0) {
       return el("p", "muted", t("view.noJobs"));
@@ -258,7 +277,7 @@
       const row = el("tr");
       row.append(
         el("td", "", job.name || `#${job.id}`),
-        stateCell(job.state),
+        jobStateCell(job.state),
         el("td", "", job.pagesPrinted === null ? t("common.unknown") : String(job.pagesPrinted)),
         el("td", "", formatDate(job.createdAt)),
       );

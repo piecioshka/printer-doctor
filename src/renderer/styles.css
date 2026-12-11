@@ -727,6 +727,23 @@ body {
   font-weight: 500;
 }
 
+/* Pending and printing jobs keep the text color. */
+.job-state[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.job-state[data-tone="error"] {
+  color: var(--danger);
+}
+
+.job-state[data-tone="warning"] {
+  color: var(--warning);
+}
+
+.job-state[data-tone="muted"] {
+  color: var(--muted);
+}
+
 .test-page-note {
   display: flex;
   align-items: flex-start;
