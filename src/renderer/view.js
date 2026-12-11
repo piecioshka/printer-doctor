@@ -399,10 +399,11 @@
   }
 
   /**
-   * A device page for a scanner: the scan buttons, its connection and queue, and that it is not
-   * diagnosed. `ui.busy` is the kind of scan running on it, `ui.note` the outcome of the last one.
+   * A device page for a scanner: the scan buttons, its checks, its connection, queue and glass.
+   * `ui.busy` is the kind of scan running on it, `ui.note` the outcome of the last one,
+   * `ui.checksClosed` collapses the checks.
    */
-  function renderScanner(scanner, { busy = null, note = null } = {}) {
+  function renderScanner(scanner, { busy = null, note = null, checksClosed = false } = {}) {
     const card = el("section", "scanner");
     const head = el("div", "printer-head");
     const actions = el("div", "scan-actions");
@@ -422,20 +423,29 @@
     const banner = deviceVerdict(scanner.verdict);
     if (banner) {
       card.append(banner);
-    } else if (note) {
+    }
+    if (note) {
       card.append(renderScanNote(note));
     }
-    const info = el("dl", "about");
+    card.append(renderFindings(scanner.findings ?? [], { checksClosed, deviceId: scanner.id }));
+    const info = el("dl", "about scanner-about");
     const queue = scanner.queues[0];
     // The queue name and its state are what the system reports, so they are never translated.
     const rows = [[t("connection.usb"), t(USB_STATES.get(scanner.usbConnected ?? null))]];
     if (queue) {
       rows.push([t("view.queueLabel"), queue.name], [t("view.state"), stateLabel(queue.state)]);
     }
+    const { widthMm, heightMm, maxDpi } = scanner.capabilities ?? {};
+    if (widthMm && heightMm) {
+      rows.push([t("scanner.area"), t("scanner.area.value", { width: widthMm, height: heightMm })]);
+    }
+    if (maxDpi) {
+      rows.push([t("scanner.resolution"), t("scanner.resolution.value", { dpi: maxDpi })]);
+    }
     for (const [label, value] of rows) {
       info.append(el("dt", "about-label", label), el("dd", "about-value", value));
     }
-    card.append(info, el("p", "muted scanner-note", t("scanner.note")));
+    card.append(info);
     return card;
   }
 

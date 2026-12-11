@@ -408,4 +408,4 @@ function runChecks(printer, log, now, lang = DEFAULT_LANGUAGE) {
   ];
 }
 
-module.exports = { runChecks };
+module.exports = { runChecks, finding, ok };

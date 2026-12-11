@@ -760,8 +760,8 @@ summary {
   color: var(--muted);
 }
 
-.scanner-note {
-  margin: 12px 0 0;
+.scanner-about {
+  margin-top: 12px;
 }
 
 /* One text color: the rows below carry the status colors. */

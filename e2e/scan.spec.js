@@ -211,3 +211,54 @@ test("draws buttons as filled boxes with a border and status labels as flat pill
   // The print button carries a printer pictogram, like the scan buttons carry theirs.
   await expect(page.locator(".test-page-button svg.button-icon")).toHaveCount(1);
 });
+
+test("diagnoses a healthy scanner: every check passes and its glass is described", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await openScanner(page);
+  const scanner = page.locator("#page-device .scanner");
+  await expect(scanner.locator(".badge")).toHaveText("Ready to scan");
+  await expect(scanner.locator(".device-verdict")).toHaveCount(0);
+  await expect(scanner.locator(".checks-summary")).toHaveText(/3.*3/);
+  await expect(scanner.locator(".checks")).toHaveAttribute("data-severity", "ok");
+  await expect(scanner.locator(".finding-title")).toHaveText([
+    "The scanner is connected over USB",
+    "macOS offers the scanner for scanning",
+    "The scanner answers",
+  ]);
+  await expect(scanner.locator(".finding-detail")).toHaveText(["glass 216 × 297 mm, up to 4800 dpi"]);
+  await expect(scanner.locator(".scanner-about .about-value")).toContainText(["216 × 297 mm", "up to 4800 dpi"]);
+  await expect(scanner).not.toContainText("not supported");
+});
+
+test("says why a scanner on USB cannot scan, and still lets the user try", async () => {
+  launched = await launch({ fixtures: "scanner-busy" });
+  const { page } = launched;
+  // The Overview shows the problem on the scanner's row, never in its own banner.
+  await expect(page.locator("#verdict")).toBeEmpty();
+  await expect(page.locator("#devices .device-row").nth(1)).toContainText("The scanner does not answer");
+  await openScanner(page);
+  const scanner = page.locator("#page-device .scanner");
+  await expect(scanner.locator(".device-verdict .verdict-text")).toHaveText("The scanner does not answer");
+  await expect(scanner.locator(".device-verdict .verdict-recommendation")).toHaveText(
+    "Close other apps that use the scanner, then unplug it and plug it in again",
+  );
+  await expect(scanner.locator(".checks")).toHaveAttribute("data-severity", "error");
+  const failed = scanner.locator('.finding[data-severity="error"]');
+  await expect(failed.locator(".finding-title")).toHaveText(["The scanner does not answer"]);
+  await expect(failed.locator(".finding-detail")).toHaveText(["The scanner is in use by another app"]);
+  await expect(scanner.locator(".scan-button").first()).toBeEnabled();
+  await expect(scanner.locator(".scanner-about")).not.toContainText("dpi");
+});
+
+test("keeps the scanner checks collapsed across refreshes once the user closes them", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await openScanner(page);
+  await page.locator(".scanner .checks-summary").click();
+  await expect(page.locator(".scanner .checks")).not.toHaveAttribute("open", "");
+  await page.locator(".tabs .tab").first().click();
+  await page.locator("#refresh").click();
+  await openScanner(page);
+  await expect(page.locator(".scanner .checks")).not.toHaveAttribute("open", "");
+});

@@ -1,0 +1,1 @@
+{"code":"open","event":"error","message":"The scanner is in use by another app"}

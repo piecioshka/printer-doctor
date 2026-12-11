@@ -39,10 +39,10 @@ describe("diagnose verdicts", () => {
     expect(result.checkedAt).toBeInstanceOf(Date);
   });
 
-  it("lists the scanner as a device after the printer, without findings", () => {
+  it("lists the scanner as a device after the printer, with its own findings", () => {
     const result = diagnose(load("toner-empty"), NOW);
     expect(result.devices.map((d) => d.kind)).toEqual(["printer", "scanner"]);
-    expect(result.devices[1]).not.toHaveProperty("findings");
+    expect(result.devices[1].findings.map((f) => [f.check, f.severity])).toEqual([["usb-connection", "error"]]);
     expect(result).not.toHaveProperty("printers");
     expect(result).not.toHaveProperty("skipped");
   });

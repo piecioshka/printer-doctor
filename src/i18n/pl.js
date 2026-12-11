@@ -227,11 +227,29 @@ module.exports = {
   "usb.connected": "Podłączony",
   "usb.notSeen": "Nie wykryto przez USB",
   "device.scanner": "Skaner",
-  "scanner.note": "Diagnoza skanera nie jest jeszcze obsługiwana.",
+  "scanner.area": "Obszar skanowania",
+  "scanner.area.value": "{width} × {height} mm",
+  "scanner.resolution": "Rozdzielczość",
+  "scanner.resolution.value": "do {dpi} dpi",
 
   "scanner.verdict.ready": "Gotowy do skanowania",
-  "scanner.verdict.usbMissing": "Skaner nie jest podłączony przez USB",
-  "scanner.verdict.usbMissing.recommendation": "Sprawdź kabel i to, czy skaner jest włączony",
+
+  // Scanner checks.
+  "check.scanner.usb.missing.title": "Skaner nie jest podłączony przez USB",
+  "check.scanner.usb.missing.detail": "Mac nie widzi tego skanera na żadnym porcie USB.",
+  "check.scanner.usb.missing.recommendation": "Sprawdź kabel i to, czy skaner jest włączony",
+  "check.scanner.usb.ok": "Skaner jest podłączony przez USB",
+  "check.scanner.listed.missing.title": "macOS nie udostępnia tego skanera do skanowania",
+  "check.scanner.listed.missing.detail": "Skaner jest na USB, ale systemowa usługa skanowania go nie widzi.",
+  "check.scanner.listed.missing.recommendation": "Odłącz skaner i podłącz go ponownie",
+  "check.scanner.listed.ok": "macOS udostępnia skaner do skanowania",
+  "check.scanner.answers.ok": "Skaner odpowiada",
+  "check.scanner.answers.area": "szyba {width} × {height} mm",
+  "check.scanner.answers.resolution": "do {dpi} dpi",
+  "check.scanner.answers.failed.title": "Skaner nie odpowiada",
+  "check.scanner.answers.timeout.detail": "Skaner nie opisał się na czas.",
+  "check.scanner.answers.failed.recommendation":
+    "Zamknij inne aplikacje, które używają skanera, a potem odłącz go i podłącz ponownie",
 
   // Scanning.
   "scan.document": "Skanuj dokument",

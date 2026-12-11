@@ -43,7 +43,7 @@ test("Settings > Language switches the UI, the diagnosis and the menu to Polish,
 
   // The scanner page and the printer page are Polish too; raw codes stay as the printer sent them.
   await page.locator(".tabs .tab").nth(2).click();
-  await expect(page.locator(".scanner-note")).toHaveText("Diagnoza skanera nie jest jeszcze obsługiwana.");
+  await expect(page.locator(".scanner .finding-title")).toHaveText(["Skaner nie jest podłączony przez USB"]);
   await openPrinter(page);
   await expect(page.locator(".printer .verdict-recommendation")).toHaveText("Wymień kasetę z tonerem.");
   await expect(page.locator(".printer .verdict-steps li")).toHaveCount(7);

@@ -234,11 +234,30 @@
   "usb.connected": "Connected",
   "usb.notSeen": "Not seen on USB",
   "device.scanner": "Scanner",
-  "scanner.note": "Scanner diagnosis is not supported yet.",
+  "scanner.area": "Scan area",
+  "scanner.area.value": "{width} × {height} mm",
+  "scanner.resolution": "Resolution",
+  "scanner.resolution.value": "up to {dpi} dpi",
 
   "scanner.verdict.ready": "Ready to scan",
-  "scanner.verdict.usbMissing": "The scanner is not connected over USB",
-  "scanner.verdict.usbMissing.recommendation": "Check the cable and that the scanner is switched on",
+
+  // Scanner checks.
+  "check.scanner.usb.missing.title": "The scanner is not connected over USB",
+  "check.scanner.usb.missing.detail": "The Mac does not see this scanner on any USB port.",
+  "check.scanner.usb.missing.recommendation": "Check the cable and that the scanner is switched on",
+  "check.scanner.usb.ok": "The scanner is connected over USB",
+  "check.scanner.listed.missing.title": "macOS does not offer this scanner for scanning",
+  "check.scanner.listed.missing.detail":
+    "The scanner is on USB, but the scanning service of the system does not list it.",
+  "check.scanner.listed.missing.recommendation": "Unplug the scanner and plug it in again",
+  "check.scanner.listed.ok": "macOS offers the scanner for scanning",
+  "check.scanner.answers.ok": "The scanner answers",
+  "check.scanner.answers.area": "glass {width} × {height} mm",
+  "check.scanner.answers.resolution": "up to {dpi} dpi",
+  "check.scanner.answers.failed.title": "The scanner does not answer",
+  "check.scanner.answers.timeout.detail": "The scanner did not describe itself in time.",
+  "check.scanner.answers.failed.recommendation":
+    "Close other apps that use the scanner, then unplug it and plug it in again",
 
   // Scanning.
   "scan.document": "Scan document",

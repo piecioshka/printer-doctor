@@ -1,6 +1,7 @@
 const { buildModel } = require("./model");
 const { parseErrorLog } = require("./parse-cups-log");
 const { runChecks } = require("./checks");
+const { runScannerChecks } = require("./scanner-checks");
 const { DEFAULT_LANGUAGE, translate } = require("../i18n");
 const { pickFinding, pickVerdict, verdictOf } = require("./verdict");
 
@@ -25,30 +26,32 @@ function overallVerdict(printers, lang) {
 }
 
 /**
- * A Scanner is not diagnosed, but whether the Mac sees it on USB is known: that is its Verdict.
- * `null` when the connection cannot be told (a network scanner, or only the vendor seen on USB).
+ * A Scanner's Findings and its Verdict. With no Finding (its connection cannot be told and it was
+ * not asked to describe itself) the Verdict is `null`: nothing is known.
  */
-function scannerVerdict(scanner, lang) {
-  if (scanner.usbConnected === true) {
-    return { ...verdictOf(null), text: translate(lang, "scanner.verdict.ready") };
+function diagnoseScanner(scanner, probe, lang) {
+  const findings = runScannerChecks(scanner, probe, lang);
+  const capabilities =
+    probe?.status === "ok" ? { widthMm: probe.widthMm, heightMm: probe.heightMm, maxDpi: probe.maxDpi } : null;
+  if (findings.length === 0) {
+    return { ...scanner, capabilities, findings, verdict: null };
   }
-  if (scanner.usbConnected === false) {
-    return {
-      ...verdictOf(null),
-      severity: "error",
-      text: translate(lang, "scanner.verdict.usbMissing"),
-      recommendation: translate(lang, "scanner.verdict.usbMissing.recommendation"),
-    };
+  const verdict = pickVerdict(findings, lang);
+  if (verdict.severity === "ok") {
+    verdict.text = translate(lang, "scanner.verdict.ready");
   }
-  return null;
+  return { ...scanner, capabilities, findings, verdict };
 }
 
-/** The Diagnosis of a Snapshot; every text is in `lang`, raw codes, commands and names stay as they are. */
+/**
+ * The Diagnosis of a Snapshot; every text is in `lang`, raw codes, commands and names stay as they
+ * are. `snapshot.scanProbes` maps a Scanner's id to what it said about itself, when it was asked.
+ */
 function diagnose(snapshot, now, lang = DEFAULT_LANGUAGE) {
   const log = snapshot.errorLog === null ? null : parseErrorLog(snapshot.errorLog);
   const devices = buildModel(snapshot).devices.map((device) => {
     if (device.kind !== "printer") {
-      return { ...device, verdict: scannerVerdict(device, lang) };
+      return diagnoseScanner(device, snapshot.scanProbes?.[device.id] ?? null, lang);
     }
     const findings = runChecks(device, log, now, lang);
     return { ...device, findings, verdict: pickVerdict(findings, lang) };

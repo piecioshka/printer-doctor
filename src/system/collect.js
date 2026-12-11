@@ -110,6 +110,8 @@ function fixtureSources(dir, overlayDir = null) {
         return error === null ? fromFile("lpstat-v.txt") : { stdout: "", stderr: error, code: 1 };
       }
       if (cmd === "ioreg") return fromFile("usb.txt");
+      // What a scanner says about itself; without the file nothing is known about it.
+      if (path.basename(cmd) === "scan-helper" && args[0] === "probe") return fromFile("scan-probe.txt");
       if (cmd === "ipptool") {
         const queue = args[1].split("/").pop();
         const kind = path.basename(args[2]) === PRINTER_REQUEST ? "printer" : "jobs";

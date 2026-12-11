@@ -47,10 +47,11 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 📜 Last 20 jobs per queue _(state and pages actually printed, so a stuck or held job stands out)_
 - 🔄 Notices changes on its own _(looks at the devices every 5 seconds while the window is open, so an unplugged cable shows up without a click)_
 - 🔌 Connection checks _(a printer that is unplugged, off or stopped in the print queue)_
+- 🔬 Scanner diagnosis _(is it on USB, does macOS offer it for scanning, does it answer; with the size of its glass and its highest resolution)_
 - ⌨️ Keyboard shortcuts _(`⌘,` settings, `⌘1`-`⌘9` tabs, `?` cheat sheet)_
 - 🚀 Launch at login _(a checkbox in Settings > Startup, off by default)_
 - 🌍 English and Polish _(English by default, switch in Settings > Language)_
-- 🖥️ Uses the full window width _(scanner tabs show the scan buttons and basic info)_
+- 🖥️ Uses the full window width _(scanner tabs show the scan buttons, the checks and basic info)_
 - 👀 Read-only _(it only looks at the system; the exceptions are the test page you confirm and the scans you start)_
 - 🔒 Nothing leaves your Mac _(no telemetry, no accounts)_
 - 🗑️ Uninstall from the settings _(moves the app and all its data to the Trash in one dated folder)_
@@ -71,9 +72,9 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 
 ![Printer Doctor printer tab: the verdict with the steps to fix it, toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
 
-**Scan from the same window.** The scanner tab says whether the scanner is ready and scans a document or a photo.
+**Scan from the same window.** The scanner tab says whether the scanner is ready, shows every check and scans a document or a photo.
 
-![Printer Doctor scanner tab: the serial number, a Ready to scan label, and the Scan document and Scan photo buttons](docs/screenshots/scanner.png)
+![Printer Doctor scanner tab: the serial number, a Ready to scan label, the Scan document and Scan photo buttons, and the checks that passed](docs/screenshots/scanner.png)
 
 ## Requirements 💻
 

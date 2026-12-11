@@ -4,7 +4,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
 const { fixturesDir, scanHelperPath } = require("../config");
 const { translate } = require("../i18n");
 const { getLanguage } = require("./language.feature");
-const { lastDevices } = require("./diagnosis.feature");
+const { lastDevices, setScanning } = require("./diagnosis.feature");
 const { run } = require("../system/collect");
 const { SCAN_PRESETS, scanPage, scannerUuid } = require("../system/scan");
 
@@ -47,6 +47,7 @@ async function scanOnSystem(scanner, kind, outPath) {
   if (!existsSync(scanHelperPath)) {
     return { status: "error", code: "noHelper", message: "The scan helper is missing" };
   }
+  setScanning(true);
   try {
     const uuid = scannerUuid(scanner.queues[0]?.uri);
     const { path: saved } = await scanPage({
@@ -61,6 +62,8 @@ async function scanOnSystem(scanner, kind, outPath) {
     return { status: "done", path: saved };
   } catch (error) {
     return { status: "error", code: error.code ?? null, message: error.message };
+  } finally {
+    setScanning(false);
   }
 }
 

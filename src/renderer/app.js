@@ -88,7 +88,11 @@ function renderDevicePage(device) {
   // Notes are kept as results and worded at render time, so they follow a language switch.
   const notes = new Map([...testPageUi.results].map(([queue, result]) => [queue, testPageNote(queue, result)]));
   const ui = { notes, busy: testPageUi.busy, checksClosed: checksClosed.has(device.id) };
-  const scan = { busy: scanUi.busy.get(device.id) ?? null, note: scanNote(scanUi.results.get(device.id)) };
+  const scan = {
+    busy: scanUi.busy.get(device.id) ?? null,
+    note: scanNote(scanUi.results.get(device.id)),
+    checksClosed: ui.checksClosed,
+  };
   const card = device.kind === "printer" ? View.renderPrinter(device, open, ui) : View.renderScanner(device, scan);
   container.replaceChildren(card);
 }
@@ -251,7 +255,7 @@ async function refresh({ silent = false } = {}) {
   const list = document.getElementById("devices");
   const verdict = document.getElementById("verdict");
   try {
-    const result = await window.app.diagnose(window.I18n.lang);
+    const result = await window.app.diagnose(window.I18n.lang, { fresh: !silent });
     const signature = signatureOf(result);
     changed = !silent || signature !== lastSignature;
     lastSignature = signature;

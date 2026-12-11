@@ -56,7 +56,9 @@ test("opens the page of a printer and of a scanner", async () => {
   await expect(visibleTabs(page).nth(1)).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => location.hash)).toMatch(/^#\/device\/.+/);
   await visibleTabs(page).nth(2).click();
-  await expect(page.locator("#page-device .scanner")).toContainText("Scanner diagnosis is not supported yet.");
+  await expect(page.locator("#page-device .scanner .finding-title")).toHaveText([
+    "The scanner is not connected over USB",
+  ]);
   await expect(page.locator("#page-device .printer")).toHaveCount(0);
   await expect(page.locator("#page-device .scanner")).toContainText("Canon_LiDE_400");
 });

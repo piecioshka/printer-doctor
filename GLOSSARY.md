@@ -13,7 +13,7 @@ A **Device** that prints, identified by its serial number. It owns its **Supplie
 _Avoid_: Machine
 
 **Scanner**:
-A **Device** that only scans, which the system also lists as a **Queue**. The app shows its connection and queue state and can scan from it, but does not diagnose scanning. Scans are not **Jobs**: the system's queue of a **Scanner** never holds any.
+A **Device** that only scans, which the system also lists as a **Queue**. The app diagnoses it with its own **Checks** (is it on USB, does macOS offer it for scanning, does it answer and describe its glass) and can scan from it. Scans are not **Jobs**: the system's queue of a **Scanner** never holds any.
 _Avoid_: Printer (for a scanner)
 
 **Queue**:
@@ -43,5 +43,5 @@ What the user should do about a **Finding**: a short instruction, optionally num
 _Avoid_: Fix, remedy, solution
 
 **Verdict**:
-The one-sentence answer to "why doesn't it print?", derived from the most severe **Finding**, shown on the **Printer**'s tab together with that **Finding**'s **Recommendation**. A **Scanner** has a **Verdict** too, from its USB connection alone.
+The one-sentence answer to "why doesn't it print?", derived from the most severe **Finding**, shown on the **Printer**'s tab together with that **Finding**'s **Recommendation**. A **Scanner** has a **Verdict** too, from its own **Findings** ("Ready to scan" when all passed); it never decides the top-level one.
 _Avoid_: Summary, status

@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld("app", {
   info: () => ipcRenderer.invoke("app:info"),
   locations: () => ipcRenderer.invoke("app:locations"),
   revealLocation: (target) => ipcRenderer.invoke("app:reveal-location", target),
-  diagnose: (lang) => ipcRenderer.invoke("diagnosis:run", lang),
+  diagnose: (lang, options) => ipcRenderer.invoke("diagnosis:run", lang, options),
   printTestPage: (queue) => ipcRenderer.invoke("diagnosis:print-test-page", queue),
   scan: (deviceId, kind) => ipcRenderer.invoke("scan:run", deviceId, kind),
   revealScan: (target) => ipcRenderer.invoke("scan:reveal", target),

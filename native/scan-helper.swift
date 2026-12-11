@@ -2,6 +2,7 @@
 // system's own scanning. Prints one JSON object per line on stdout; the last one is the outcome.
 //
 //   scan-helper list [--wait <seconds>]
+//   scan-helper probe [--uuid <uuid>] [--name <name>] [--timeout <seconds>]
 //   scan-helper scan --out <file> --format <pdf|jpeg|png|tiff> --dpi <number>
 //                    [--uuid <uuid>] [--name <name>] [--gray] [--timeout <seconds>]
 //
@@ -26,7 +27,7 @@ func fail(_ code: String, _ message: String) -> Never {
 }
 
 func usage() -> Never {
-    let text = "usage: scan-helper list | scan --out <file> --format <pdf|jpeg|png|tiff> --dpi <n>\n"
+    let text = "usage: scan-helper list | probe | scan --out <file> --format <pdf|jpeg|png|tiff> --dpi <n>\n"
     FileHandle.standardError.write(Data(text.utf8))
     exit(2)
 }
@@ -47,8 +48,13 @@ struct Options {
 func parseOptions(_ arguments: [String]) -> Options {
     var options = Options()
     var rest = arguments.dropFirst()
-    guard let command = rest.popFirst(), ["list", "scan"].contains(command) else { usage() }
+    guard let command = rest.popFirst(), ["list", "probe", "scan"].contains(command) else { usage() }
     options.command = command
+    if command == "probe" {
+        // A probe only asks the scanner to describe itself, so it gives up much sooner than a scan.
+        options.timeout = 12.0
+        options.find = 5.0
+    }
     while let flag = rest.popFirst() {
         if flag == "--gray" {
             options.gray = true
@@ -106,7 +112,7 @@ final class Session: NSObject, ICDeviceBrowserDelegate, ICScannerDeviceDelegate 
 
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
         seen.append(["name": device.name ?? "", "uuid": device.uuidString ?? ""])
-        guard options.command == "scan", scanner == nil, let found = device as? ICScannerDevice, matches(found)
+        guard options.command != "list", scanner == nil, let found = device as? ICScannerDevice, matches(found)
         else { return }
         scanner = found
         found.delegate = self
@@ -153,7 +159,7 @@ final class Session: NSObject, ICDeviceBrowserDelegate, ICScannerDeviceDelegate 
             fail("select", error.localizedDescription)
         }
         // The delegate may be told twice about the same unit; one scan is enough.
-        guard !started, let out = options.out else { return }
+        guard !started else { return }
         // The unit is reported as selected before its sizes and resolutions arrive; a scan asked
         // for in that moment fails, so look again until the scanner has described itself.
         if scanner.selectedFunctionalUnit.supportedResolutions.isEmpty {
@@ -165,6 +171,18 @@ final class Session: NSObject, ICDeviceBrowserDelegate, ICScannerDeviceDelegate 
         started = true
         let unit = scanner.selectedFunctionalUnit
         unit.measurementUnit = .inches
+        guard let out = options.out else {
+            // A probe: the scanner opened a session and described its glass, which is all it asks.
+            scanner.requestCloseSession()
+            emit([
+                "event": "probe",
+                "name": scanner.name ?? "",
+                "resolutions": unit.supportedResolutions.map { $0 },
+                "width": unit.physicalSize.width,
+                "height": unit.physicalSize.height,
+            ])
+            exit(0)
+        }
         unit.pixelDataType = options.gray ? .gray : .RGB
         unit.bitDepth = .depth8Bits
         unit.resolution = nearestResolution(unit)
@@ -229,7 +247,7 @@ if options.command == "list" {
         }
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + options.timeout) {
-        fail("timeout", "The scan did not finish in time")
+        fail("timeout", options.command == "probe" ? "The scanner did not describe itself in time" : "The scan did not finish in time")
     }
 }
 RunLoop.main.run()
