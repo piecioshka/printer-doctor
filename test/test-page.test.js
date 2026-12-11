@@ -6,16 +6,20 @@ const jobText = (state) =>
 const printerText =
   "    Get\n        RECEIVED: 10 bytes in response\n        printer-state-reasons (1setOf keyword) = toner-empty-report,media-low\n";
 
-function setup({ states, lpResult }) {
+function setup({ states, lpResult, commands = null }) {
   const calls = [];
   let polls = 0;
   const run = async (cmd, args) => {
     calls.push([cmd, args]);
+    if (cmd === "lp" && args.includes("-o")) return ok("request id is Brother_HL_1210W_series-413 (0 file(s))\n");
     if (cmd === "lp") return lpResult ?? ok("request id is Brother_HL_1210W_series-412 (1 file(s))\n");
     if (cmd === "ipptool" && args.includes("jobreq")) {
       const state = states[Math.min(polls, states.length - 1)];
       polls += 1;
       return ok(jobText(state));
+    }
+    if (cmd === "ipptool" && commands) {
+      return ok(`${printerText}        printer-commands (1setOf keyword) = ${commands}\n`);
     }
     if (cmd === "ipptool") return ok(printerText);
     throw new Error(`unexpected ${cmd}`);
@@ -80,6 +84,34 @@ describe("printTestPage", () => {
   it("gives a code to an lp failure without a message", async () => {
     const env = setup({ states: ["completed"], lpResult: { stdout: "", stderr: "", code: 1 } });
     await expect(printTestPage({ ...base, ...env })).rejects.toMatchObject({ code: "lpSilent" });
+  });
+
+  it("asks for the supply levels after a completed page when the driver can report them", async () => {
+    const env = setup({ states: ["completed"], commands: "ReportLevels,PrintSelfTestPage" });
+    const result = await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.command" });
+    const lps = env.calls.filter(([cmd]) => cmd === "lp");
+    expect(lps[1]).toEqual([
+      "lp",
+      [
+        "-d",
+        "Brother_HL_1210W_series",
+        "-o",
+        "document-format=application/vnd.cups-command",
+        "/x/report-levels.command",
+      ],
+    ]);
+    expect(env.calls.some(([cmd, args]) => cmd === "ipptool" && args.includes("jobid=413"))).toBe(true);
+    expect(result).toMatchObject({ jobId: 412, state: "completed" });
+  });
+
+  it("skips the level report when the driver cannot do it or the page did not complete", async () => {
+    for (const env of [
+      setup({ states: ["completed"], commands: "PrintSelfTestPage" }),
+      setup({ states: ["aborted"], commands: "ReportLevels" }),
+    ]) {
+      await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.command" });
+      expect(env.calls.filter(([cmd]) => cmd === "lp")).toHaveLength(1);
+    }
   });
 
   it("refuses an empty queue name", async () => {

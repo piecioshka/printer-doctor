@@ -3,6 +3,7 @@ const BUNDLED_FILES = {
   testPage: ["assets", "test-page.pdf"],
   jobsRequest: ["src", "system", "get-jobs-all.test"],
   jobRequest: ["src", "system", "get-job-state.test"],
+  reportLevels: ["src", "system", "report-levels.command"],
 };
 
 /** One of ipptool's own request files: ipptool finds it by name, so it is never bundled or copied. */

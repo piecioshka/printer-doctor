@@ -10,6 +10,9 @@ const MAX_JOB_COMMANDS = 5;
 const EMPTY_TONER = new Set(["toner-empty", "marker-supply-empty", "com.brother.marker-supply-empty"]);
 const LOW_TONER = new Set(["toner-low", "marker-supply-low"]);
 const EMPTY_SUPPLY = new Set(["marker-supply-empty", "com.brother.marker-supply-empty"]);
+const SUPPLY_REASONS = new Set([...EMPTY_TONER, ...LOW_TONER]);
+// Brother drivers raise this blank warning together with the toner reasons.
+const SUPPLY_COMPANION = "com.brother.generic";
 
 /**
  * One Finding. `extra` may set `steps` (numbered instructions), `reportedAt` (when the
@@ -155,8 +158,35 @@ function queueState(printer, t) {
   });
 }
 
+/**
+ * True when every Supply has a known level above the low mark. Some drivers (Brother over USB) add
+ * toner reasons but never remove them, so after a cartridge swap only the level tells the truth.
+ */
+function suppliesAreFine(printer) {
+  return (
+    printer.supplies.length > 0 &&
+    printer.supplies.every((supply) => supply.level !== null && supply.level > LOW_SUPPLY_LEVEL)
+  );
+}
+
+/** The reasons of a queue without the supply reasons the levels contradict. */
+function liveReasons(printer, queue) {
+  if (!suppliesAreFine(printer)) {
+    return queue.reasons;
+  }
+  const bases = queue.reasons.map((keyword) => describeReason(keyword).base);
+  const dropped = bases.filter((base) => SUPPLY_REASONS.has(base));
+  const kept = queue.reasons.filter((_keyword, index) => !SUPPLY_REASONS.has(bases[index]));
+  if (dropped.length === 0) {
+    return kept;
+  }
+  return kept.filter((keyword) => describeReason(keyword).base !== SUPPLY_COMPANION);
+}
+
 function reasonBases(printer) {
-  return new Set(printer.queues.flatMap((queue) => queue.reasons.map((keyword) => describeReason(keyword).base)));
+  return new Set(
+    printer.queues.flatMap((queue) => liveReasons(printer, queue).map((keyword) => describeReason(keyword).base)),
+  );
 }
 
 function reportsEmptyToner(printer) {
@@ -180,7 +210,7 @@ function printerReasons(printer, t, lang) {
   const findings = [];
   let reported = 0;
   for (const queue of printer.queues) {
-    for (const keyword of queue.reasons) {
+    for (const keyword of liveReasons(printer, queue)) {
       const reason = describeReason(keyword, lang);
       if (reason.base === "none") {
         continue;

@@ -31,7 +31,7 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 
 1. **Open the app.** It checks every printer and scanner your Mac knows about, with no setup and no drivers to install.
 2. **Read the verdict.** The Overview says what is wrong, from the most serious problem found, with the steps to fix it.
-3. **Print a test page** when the status is old. The printer only reports its state while printing, so one page refreshes the diagnosis.
+3. **Print a test page** when the status is old. The printer only reports its state while printing (Printer Doctor also asks it for the toner level afterwards), so one page refreshes the diagnosis.
 
 ## Features ✨
 

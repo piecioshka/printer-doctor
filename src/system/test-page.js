@@ -2,7 +2,9 @@ const { parseIppTool } = require("../diagnosis/parse-ipptool");
 
 const POLL_MS = 2000;
 const TIMEOUT_MS = 60_000;
+const REPORT_LEVELS_TIMEOUT_MS = 20_000;
 const FINAL_STATES = new Set(["completed", "aborted", "canceled"]);
+const COMMAND_FORMAT = "application/vnd.cups-command";
 
 /** An error with a `code` the renderer words in the user's language. */
 function codedError(code, message) {
@@ -32,17 +34,56 @@ async function jobState(run, queue, request, jobId) {
   return typeof state === "string" ? state : null;
 }
 
-async function printerReasons(run, queue, request) {
+const toList = (value) => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
+
+async function printerAttrs(run, queue, request) {
   const [attrs] = parseIppTool(await ipptool(run, queue, request));
-  const reasons = attrs?.["printer-state-reasons"] ?? [];
-  return Array.isArray(reasons) ? reasons : [reasons];
+  return attrs ?? {};
+}
+
+async function printerReasons(run, queue, request) {
+  return toList((await printerAttrs(run, queue, request))["printer-state-reasons"]);
+}
+
+/** Waits for a job to end; the job state, or `null` when `deadline` passed first. */
+async function followJob({ run, queue, requests, sleep, now }, jobId, deadline) {
+  while (now() < deadline) {
+    await sleep(POLL_MS);
+    const state = await jobState(run, queue, requests.job, jobId);
+    if (FINAL_STATES.has(state)) {
+      return state;
+    }
+  }
+  return null;
 }
 
 /**
- * Prints the bundled one-page PDF and follows the job until it ends or 60 s pass.
+ * Asks the driver for the current supply levels and printer reasons. Some drivers (Brother over USB)
+ * refresh them only on this CUPS command, not while printing. Uses no paper; failures are ignored.
+ */
+async function reportLevels(options, deadline) {
+  const { run, queue, requests, reportLevelsPath } = options;
+  if (!reportLevelsPath) {
+    return;
+  }
+  const commands = toList((await printerAttrs(run, queue, requests.printer))["printer-commands"]);
+  if (!commands.includes("ReportLevels")) {
+    return;
+  }
+  const lp = await run("lp", ["-d", queue, "-o", `document-format=${COMMAND_FORMAT}`, reportLevelsPath]);
+  const jobId = lp.code === 0 ? parseJobId(lp.stdout) : null;
+  if (jobId !== null) {
+    await followJob(options, jobId, deadline);
+  }
+}
+
+/**
+ * Prints the bundled one-page PDF and follows the job until it ends or 60 s pass. After a completed
+ * job it also asks for the supply levels when the driver supports it (`reportLevelsPath`).
  * `run` and `sleep` are injected, so tests never touch a real printer or wait.
  */
-async function printTestPage({ run, queue, pdfPath, requests, sleep, now = Date.now }) {
+async function printTestPage(options) {
+  const { run, queue, pdfPath, requests, now = Date.now } = options;
   if (!queue) {
     throw codedError("noQueue", "No queue to print on");
   }
@@ -56,16 +97,12 @@ async function printTestPage({ run, queue, pdfPath, requests, sleep, now = Date.
   if (jobId === null) {
     throw codedError("noJobId", "lp did not report a job id");
   }
-  const startedAt = now();
-  let state = null;
-  while (now() - startedAt < TIMEOUT_MS) {
-    await sleep(POLL_MS);
-    state = await jobState(run, queue, requests.job, jobId);
-    if (FINAL_STATES.has(state)) {
-      return { jobId, state, reasons: await printerReasons(run, queue, requests.printer) };
-    }
+  const context = { ...options, now };
+  const state = await followJob(context, jobId, now() + TIMEOUT_MS);
+  if (state === "completed") {
+    await reportLevels(context, now() + REPORT_LEVELS_TIMEOUT_MS);
   }
-  return { jobId, state: "timed-out", reasons: await printerReasons(run, queue, requests.printer) };
+  return { jobId, state: state ?? "timed-out", reasons: await printerReasons(run, queue, requests.printer) };
 }
 
 module.exports = { printTestPage, parseJobId };

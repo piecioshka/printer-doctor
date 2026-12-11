@@ -69,12 +69,20 @@ async function confirmTestPage(event, name) {
 }
 
 async function printOnSystem(queue) {
-  const [pdfPath, job] = await Promise.all([
+  const [pdfPath, job, reportLevelsPath] = await Promise.all([
     resolveBundledFile(BUNDLED_FILES.testPage),
     resolveBundledFile(BUNDLED_FILES.jobRequest),
+    resolveBundledFile(BUNDLED_FILES.reportLevels),
   ]);
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  return printTestPage({ run, queue, pdfPath, requests: { job, printer: PRINTER_REQUEST }, sleep });
+  return printTestPage({
+    run,
+    queue,
+    pdfPath,
+    reportLevelsPath,
+    requests: { job, printer: PRINTER_REQUEST },
+    sleep,
+  });
 }
 
 async function handlePrintTestPage(event, queue) {

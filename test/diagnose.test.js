@@ -296,6 +296,32 @@ describe("less duplicate noise", () => {
     expect(find(brother("toner-empty"), "supply-level")).toEqual([]);
   });
 
+  it("ignores old toner reasons once the level shows a new cartridge", () => {
+    const printer = printerOf("toner-empty");
+    printer.supplies = printer.supplies.map((supply) => ({ ...supply, level: 100 }));
+    const findings = runChecks(printer, [], FRESH);
+    expect(findings.filter((f) => f.severity !== "ok")).toEqual([]);
+    expect(pickVerdict(findings)).toMatchObject({ severity: "ok", text: "Ready to print" });
+  });
+
+  it("keeps the toner reasons while the level is low or unknown", () => {
+    for (const level of [5, null]) {
+      const printer = printerOf("toner-empty");
+      printer.supplies = printer.supplies.map((supply) => ({ ...supply, level }));
+      expect(pickVerdict(runChecks(printer, [], FRESH)).text).toBe("Toner is empty");
+    }
+  });
+
+  it("keeps other reasons when the level contradicts the toner ones", () => {
+    const printer = printerOf("toner-empty");
+    printer.supplies = printer.supplies.map((supply) => ({ ...supply, level: 100 }));
+    printer.queues[0] = { ...printer.queues[0], reasons: [...printer.queues[0].reasons, "media-jam-error"] };
+    const titles = runChecks(printer, [], FRESH)
+      .filter((f) => f.severity !== "ok")
+      .map((f) => f.title);
+    expect(titles).toEqual(["Paper jam"]);
+  });
+
   it("does not repeat a stopped queue as a printer reason", () => {
     const printer = printerOf("healthy");
     printer.queues[0] = { ...printer.queues[0], state: "stopped", reasons: ["paused"] };
