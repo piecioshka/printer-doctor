@@ -687,20 +687,12 @@ body {
   font-size: 12px;
 }
 
-/* "Checks:" in the text color, the problem count in red, the passed count in green. */
+/* One text color: the rows below carry the status colors. */
 .checks-summary {
   margin: 8px 0 0;
   cursor: default;
   font-weight: 600;
   color: var(--fg);
-}
-
-.checks-problems {
-  color: var(--danger);
-}
-
-.checks-passed {
-  color: var(--ok);
 }
 
 .queue {

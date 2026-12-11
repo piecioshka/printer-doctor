@@ -78,13 +78,9 @@ describe("Polish wording", () => {
     expect(translate("pl", key)).toBe(text);
   });
 
-  it("words the checks summary with Polish plural forms", () => {
-    const summary = (problems, passed) =>
-      `${translate("pl", "view.checks.label")} ${translate("pl", "view.checks.problems", { count: problems })}, ${translate("pl", "view.checks.passed", { count: passed })}`;
-    expect(summary(0, 5)).toBe("Sprawdzenia: 0 problemów, 5 zaliczone");
-    expect(summary(1, 5)).toBe("Sprawdzenia: 1 problem, 5 zaliczone");
-    expect(summary(3, 1)).toBe("Sprawdzenia: 3 problemy, 1 zaliczone");
-    expect(summary(5, 2)).toBe("Sprawdzenia: 5 problemów, 2 zaliczone");
+  it("words the checks summary as passed out of all", () => {
+    expect(translate("pl", "view.checks.summary", { passed: 6, total: 6 })).toBe("Sprawdzenia: 6/6 zaliczone");
+    expect(translate("en", "view.checks.summary", { passed: 4, total: 6 })).toBe("Checks: 4/6 passed");
   });
 
   it("uses one word for stuck jobs", () => {

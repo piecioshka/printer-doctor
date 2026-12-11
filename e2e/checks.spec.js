@@ -36,9 +36,7 @@ test("one checks section lists errors, warnings, then passed, with matching coun
   const passed = findings.filter((finding) => finding.severity === "ok").length;
   expect(problems).toBeGreaterThan(0);
   expect(passed).toBeGreaterThan(0);
-  await expect(checks(page).locator("summary")).toHaveText(
-    `Checks: ${problems} ${problems === 1 ? "problem" : "problems"}, ${passed} passed`,
-  );
+  await expect(checks(page).locator("summary")).toHaveText(`Checks: ${passed}/${problems + passed} passed`);
   await expect(checks(page)).toHaveAttribute("data-severity", "error");
 
   const severities = await rows(page).evaluateAll((nodes) => nodes.map((node) => node.dataset.severity));
@@ -115,17 +113,10 @@ test("keeps the Polish wording and one text color for every title", async () => 
   const findings = await diagnosis(page, "pl");
   const passed = findings.filter((finding) => finding.severity === "ok");
   await expect(checks(page).locator("summary")).toHaveText(
-    new RegExp(`^Sprawdzenia: \\d+ problem\\S*, ${passed.length} zaliczone$`),
+    `Sprawdzenia: ${passed.length}/${findings.length} zaliczone`,
   );
-  // The label in the text color, the problems in red, the passed in green.
-  const colors = await checks(page)
-    .locator("summary")
-    .evaluate((summary) =>
-      [".checks-label", ".checks-problems", ".checks-passed"].map(
-        (selector) => getComputedStyle(summary.querySelector(selector)).color,
-      ),
-    );
-  expect(new Set(colors).size).toBe(3);
+  // The summary has one color: no colored parts inside it.
+  await expect(checks(page).locator("summary span")).toHaveCount(0);
   expect(passed.map((finding) => finding.title)).toContain("Kolejka działa");
   const shown = await rows(page).locator(".finding-title").allTextContents();
   expect(shown).toEqual(expect.arrayContaining(passed.map((finding) => finding.title)));

@@ -229,14 +229,10 @@
     details.dataset.severity = sorted[0].severity;
     details.dataset.deviceId = ui.deviceId;
     details.open = !ui.checksClosed;
-    // "Checks:" in the text color, the problems in red, the passed in green.
-    const summary = el("summary", "checks-summary");
-    summary.append(
-      el("span", "checks-label", t("view.checks.label")),
-      " ",
-      el("span", "checks-problems", t("view.checks.problems", { count: problems })),
-      ", ",
-      el("span", "checks-passed", t("view.checks.passed", { count: sorted.length - problems })),
+    const summary = el(
+      "summary",
+      "checks-summary",
+      t("view.checks.summary", { passed: sorted.length - problems, total: sorted.length }),
     );
     const list = el("ul", "finding-list checks-list");
     list.append(...sorted.map((finding) => renderFinding(finding)));
