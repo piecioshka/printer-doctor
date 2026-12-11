@@ -21,7 +21,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "screenshots": "node scripts/screenshot.js"
+    "screenshots": "node scripts/screenshot.js",
+    "demo": "node scripts/demo.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

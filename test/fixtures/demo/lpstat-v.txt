@@ -1,0 +1,2 @@
+device for Brother_HL_L2900W_series: usb://Brother/HL-L2900W%20series?serial=X00000A0B000000
+device for Canon_LiDE_900: ippusb://00000000-0000-1000-8000-000000000001

@@ -1,0 +1,1 @@
+system default destination: Brother_HL_L2900W_series

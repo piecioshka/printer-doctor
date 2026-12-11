@@ -1,4 +1,4 @@
-// Regenerates docs/screenshots/home.png (Overview) and device.png (the Brother tab) from the "toner-empty" fixtures (made-up data only).
+// Regenerates docs/screenshots/home.png (Overview) and device.png (the Brother tab) from the "demo" fixtures (made-up devices).
 const { mkdirSync, mkdtempSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { _electron: electron } = require("@playwright/test");
@@ -17,7 +17,7 @@ function cleanEnv(dataDir) {
     ...env,
     APP_HEADLESS: "1",
     APP_DATA_DIR: dataDir,
-    PRINTER_DOCTOR_FIXTURES: path.join(ROOT, "test", "fixtures", "toner-empty"),
+    PRINTER_DOCTOR_FIXTURES: path.join(ROOT, "test", "fixtures", "demo"),
   };
 }
 

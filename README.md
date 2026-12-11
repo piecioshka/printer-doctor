@@ -53,6 +53,10 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 - 🏷️ Version (`v1.0.0`) and build always visible _(top bar and About)_
 <!-- prettier-ignore-end -->
 
+## Demo 🎬
+
+[![Printer Doctor demo: the verdict on the Overview, the printer tab with every check, the scanner tab and the switch to Polish](docs/demo-poster.png)](docs/demo.gif)
+
 ## Screenshots 📸
 
 **Get the verdict first.** One card says why the printer does not print and what to do, with one row per printer and scanner below it.

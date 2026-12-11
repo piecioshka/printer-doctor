@@ -16,17 +16,18 @@ Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal insid
 
 ## Scripts
 
-| Command               | What it does                                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm start`           | Runs the app from source                                                                                                                   |
-| `npm run dev`         | Runs the app with nodemon and restarts it when `index.js` or a file in `src/` changes                                                      |
-| `npm run e2e`         | End-to-end tests with Playwright `_electron`, always headless, data in `tmp/e2e/`                                                          |
-| `npm test`            | Unit tests with Vitest (`test/**/*.test.js`)                                                                                               |
-| `npm run ci`          | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                               |
-| `npm run dist`        | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                       |
-| `npm run install:app` | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                  |
-| `npm run screenshots` | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `toner-empty` fixtures (headless, made-up data) |
-| `npm run format`      | Formats every file with Prettier                                                                                                           |
+| Command               | What it does                                                                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`           | Runs the app from source                                                                                                                                                         |
+| `npm run dev`         | Runs the app with nodemon and restarts it when `index.js` or a file in `src/` changes                                                                                            |
+| `npm run e2e`         | End-to-end tests with Playwright `_electron`, always headless, data in `tmp/e2e/`                                                                                                |
+| `npm test`            | Unit tests with Vitest (`test/**/*.test.js`)                                                                                                                                     |
+| `npm run ci`          | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                                                                     |
+| `npm run dist`        | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                                                             |
+| `npm run install:app` | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                                                        |
+| `npm run screenshots` | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `demo` fixtures (headless, made-up devices)                                           |
+| `npm run demo`        | Records `docs/demo.gif` and its poster `docs/demo-poster.png` from the `demo` fixtures (headless; draws the window frame and the cursor; needs ffmpeg); not part of `npm run ci` |
+| `npm run format`      | Formats every file with Prettier                                                                                                                                                 |
 
 ## Project structure
 
@@ -45,6 +46,7 @@ Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal insid
 | `src/renderer/`                      | The page: top bar with the version and device tabs (`tabs.js`), Overview (`#/`), device (`#/device/<id>`) and Settings (`#/settings`) views, styles                                                                |
 | `scripts/build-info.js`              | Writes the commit and its date to `src/build-info.json` for the packaged app                                                                                                                                       |
 | `scripts/capture-fixtures.sh`        | Records anonymized fixtures of the current system into `test/fixtures/<scenario>/`                                                                                                                                 |
+| `scripts/demo.js`                    | Records the README demo: frames from `capturePage()`, composed with the window frame, shadow and cursor in a hidden window, encoded with ffmpeg                                                                    |
 | `scripts/screenshot.js`              | Takes the README screenshots                                                                                                                                                                                       |
 | `scripts/install-app.sh`             | Builds and installs the app into `/Applications`                                                                                                                                                                   |
 | `icons/`                             | App, menu bar (template, 16 px and `@2x`) and notification icons; `app-icon.svg` and `tray-icon.svg` are the sources, rendered with `rsvg-convert` (`src/renderer/app-icon.png` is the 64 px copy for the top bar) |
@@ -81,7 +83,7 @@ English is the default and the system language is never consulted. Dictionaries 
 
 ## Fixtures
 
-`PRINTER_DOCTOR_FIXTURES=<absolute dir>` makes the collector read files from that directory instead of running the system tools. Scenarios live in `test/fixtures/`: `toner-empty`, `healthy`, `ready` (`healthy` with the status reported just now), `unplugged`, `queue-stopped`, `held-job`, `no-printers`, `cups-down` and `many-devices` (15 printers, for the tab overflow). An optional `lpstat-v.error.txt` makes `lpstat` fail with its text as the error (`cups-down`).
+`PRINTER_DOCTOR_FIXTURES=<absolute dir>` makes the collector read files from that directory instead of running the system tools. Scenarios live in `test/fixtures/`: `toner-empty`, `demo` (`toner-empty` with made-up device models, for the README screenshots and demo), `healthy`, `ready` (`healthy` with the status reported just now), `unplugged`, `queue-stopped`, `held-job`, `no-printers`, `cups-down` and `many-devices` (15 printers, for the tab overflow). An optional `lpstat-v.error.txt` makes `lpstat` fail with its text as the error (`cups-down`).
 
 - `lpstat-d.txt` holds the default destination (`lpstat -d`), which decides the default queue and the first printer.
 - `after-test-page/` is an overlay: after the fixture test page "prints", its files replace the same-named files of the scenario, so the diagnosis shows fresh data.
