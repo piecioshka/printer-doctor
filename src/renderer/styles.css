@@ -28,6 +28,10 @@
   }
 }
 
+:root {
+  --hover: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -358,6 +362,34 @@ body {
 .button-danger {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+/* Hover: one tint for every control that can be clicked; a disabled one stays still. */
+.button:hover:not(:disabled),
+.tab:hover:not([aria-selected="true"]),
+.tabs-more:hover,
+.topbar-link:hover:not(.is-active) {
+  background: var(--hover);
+}
+
+.button:active:not(:disabled) {
+  background: var(--border);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.button-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.button-icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
 }
 
 /* Home: diagnosis */

@@ -341,6 +341,7 @@
   ]);
 
   const SCAN_KINDS = ["document", "photo"];
+  const SCAN_ICONS = { document: "file-text", photo: "image" };
 
   /**
    * Idle label "Scan document", working label "Scanning document…" (aria-busy). While one scan
@@ -348,8 +349,12 @@
    */
   function scanButton(scanner, kind, busyKind) {
     const busy = busyKind === kind;
-    const button = el("button", "button button-small scan-button", t(busy ? `scan.${kind}.busy` : `scan.${kind}`));
+    const button = el("button", "button button-small button-with-icon scan-button");
     button.type = "button";
+    button.append(
+      window.Icons.create(SCAN_ICONS[kind], "button-icon"),
+      el("span", "button-label", t(busy ? `scan.${kind}.busy` : `scan.${kind}`)),
+    );
     button.dataset.device = scanner.id;
     button.dataset.kind = kind;
     if (scanner.usbConnected === false) {

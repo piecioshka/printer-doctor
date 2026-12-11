@@ -35,6 +35,9 @@ test("shows both scan buttons on the scanner header only", async () => {
   await expect(buttons).toHaveText(["Scan document", "Scan photo"]);
   await expect(buttons.first()).toHaveAttribute("data-device", "Canon_LiDE_400");
   await expect(buttons.first()).toBeEnabled();
+  // Each button starts with its own pictogram: a page for the document, a picture for the photo.
+  await expect(buttons.first().locator("svg.button-icon path")).toHaveCount(5);
+  await expect(buttons.nth(1).locator("svg.button-icon circle")).toHaveCount(1);
   await page.locator(".tabs .tab").nth(1).click();
   await page.locator("#page-device .printer").waitFor();
   await expect(page.locator(".scan-button")).toHaveCount(0);
@@ -133,4 +136,34 @@ test("words the buttons and the note in Polish", async () => {
   await expect(page.locator(".scan-reveal")).toHaveText("Pokaż w Finderze");
   const calls = await app.evaluate(() => globalThis.saveDialogCalls);
   expect(calls[0].defaultPath).toMatch(/Skan \d{4}-/);
+});
+
+test("tints every kind of button on hover, but not a disabled one", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  const background = (locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const CLEAR = "rgba(0, 0, 0, 0)";
+  await openScanner(page);
+  const controls = [
+    page.locator(".scan-button").first(),
+    page.locator(".tabs .tab").nth(1),
+    page.locator(".topbar-link"),
+    page.locator(".language-toggle"),
+  ];
+  for (const control of controls) {
+    expect(await background(control)).toBe(CLEAR);
+    await control.hover();
+    expect(await background(control)).not.toBe(CLEAR);
+  }
+  await page.locator(".tabs .tab").first().click();
+  const refresh = page.locator("#refresh");
+  await expect(refresh).toBeEnabled();
+  await refresh.hover();
+  expect(await background(refresh)).not.toBe(CLEAR);
+  await page.locator(".topbar-link").click();
+  const uninstall = page.locator("#uninstall");
+  await expect(uninstall).toBeVisible();
+  await expect(uninstall).toBeDisabled();
+  await uninstall.hover({ force: true });
+  expect(await background(uninstall)).toBe(CLEAR);
 });
