@@ -43,5 +43,5 @@ What the user should do about a **Finding**: a short instruction, optionally num
 _Avoid_: Fix, remedy, solution
 
 **Verdict**:
-The one-sentence answer to "why doesn't it print?", derived from the most severe **Finding**, shown together with that **Finding**'s **Recommendation**.
+The one-sentence answer to "why doesn't it print?", derived from the most severe **Finding**, shown on the **Printer**'s tab together with that **Finding**'s **Recommendation**. A **Scanner** has a **Verdict** too, from its USB connection alone.
 _Avoid_: Summary, status

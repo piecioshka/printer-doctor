@@ -40,4 +40,15 @@ async function openPrinter(page) {
   await page.locator("#page-device .printer").waitFor();
 }
 
-module.exports = { launch, openPrinter };
+/** Picks a language in Settings > Language (the only place it can be changed), then returns to the page shown before. */
+async function switchLanguage(page, lang) {
+  const hash = await page.evaluate(() => location.hash);
+  await page.locator(".topbar-link").click();
+  await page.locator(`.settings-language [data-lang="${lang}"]`).click();
+  await page.waitForFunction((expected) => document.documentElement.lang === expected, lang);
+  await page.evaluate((target) => {
+    location.hash = target || "#/";
+  }, hash);
+}
+
+module.exports = { launch, openPrinter, switchLanguage };

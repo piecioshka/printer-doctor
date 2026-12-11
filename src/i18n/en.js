@@ -183,8 +183,6 @@
   "tray.open": "Open {app}",
 
   // Window.
-  "language.toggle": "Language: English",
-  "language.flag": "🇬🇧",
   "topbar.version": "Version",
   "topbar.devices": "Devices",
   "nav.settings": "Settings",
@@ -235,6 +233,10 @@
   "usb.notSeen": "Not seen on USB",
   "device.scanner": "Scanner",
   "scanner.note": "Scanner diagnosis is not supported yet.",
+
+  "scanner.verdict.ready": "Ready to scan",
+  "scanner.verdict.usbMissing": "The scanner is not connected over USB",
+  "scanner.verdict.usbMissing.recommendation": "Check the cable and that the scanner is switched on",
 
   // Scanning.
   "scan.document": "Scan document",

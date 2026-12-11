@@ -47,6 +47,27 @@ describe("diagnose verdicts", () => {
     expect(result).not.toHaveProperty("skipped");
   });
 
+  it("gives a scanner a verdict from its USB connection only", () => {
+    const [, unplugged] = diagnose(load("toner-empty"), NOW).devices;
+    expect(unplugged.verdict).toMatchObject({
+      severity: "error",
+      text: "The scanner is not connected over USB",
+      recommendation: "Check the cable and that the scanner is switched on",
+    });
+    const [, connected] = diagnose(load("ready"), NOW).devices;
+    expect(connected.verdict).toMatchObject({ severity: "ok", text: "Ready to scan" });
+    expect(diagnose(load("ready"), NOW, "pl").devices[1].verdict.text).toBe("Gotowy do skanowania");
+    const snapshot = load("toner-empty");
+    snapshot.usb +=
+      '\n+-o Scanner@1  <class IOUSBHostDevice>\n  {\n    "USB Vendor Name" = "Canon"\n    "USB Product Name" = "Other"\n  }\n';
+    expect(diagnose(snapshot, NOW).devices[1].verdict).toBeNull();
+  });
+
+  it("says which printer the verdict is about, and none for a verdict about the system", () => {
+    expect(diagnose(load("toner-empty"), NOW).verdict.deviceId).toBe("X00000A0B000000");
+    expect(diagnose(load("no-printers"), NOW).verdict.deviceId).toBeNull();
+  });
+
   it("never lets a scanner decide the verdict", () => {
     const snapshot = load("healthy");
     snapshot.queues.Canon_LiDE_400.printer = snapshot.queues.Canon_LiDE_400.printer.replace(

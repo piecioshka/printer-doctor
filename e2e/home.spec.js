@@ -13,11 +13,10 @@ test.afterEach(async () => {
 test("shows an empty toner as an error with an empty meter", async () => {
   launched = await launch({ fixtures: "toner-empty" });
   const { page } = launched;
-  const verdict = page.locator("#verdict");
+  await openPrinter(page);
+  const verdict = page.locator(".printer .verdict");
   await expect(verdict).toContainText("Toner is empty");
   await expect(verdict).toHaveAttribute("data-severity", "error");
-  await openPrinter(page);
-  await expect(page.locator(".printer").first()).toBeVisible();
   const meter = page.locator("meter.meter").first();
   await expect(meter).toHaveJSProperty("value", 0);
   await expect(page.getByRole("meter", { name: "Black" })).toBeVisible();
@@ -47,8 +46,7 @@ test("offers the command that resumes a stopped queue", async () => {
   const { page } = launched;
   await openPrinter(page);
   // The Verdict comes from the same Finding, so the banner offers the command too.
-  await expect(page.locator("#verdict code")).toHaveText("cupsenable Brother_HL_1210W_series");
-  await openPrinter(page);
+  await expect(page.locator(".printer .verdict code")).toHaveText("cupsenable Brother_HL_1210W_series");
   await expect(page.locator(".finding code", { hasText: "cupsenable Brother_HL_1210W_series" })).toBeVisible();
 });
 
@@ -116,7 +114,13 @@ test("lists errors before warnings", async () => {
 
 test("shows the verdict with what to do, the steps and when the printer reported it", async () => {
   launched = await launch({ fixtures: "toner-empty" });
-  const verdict = launched.page.locator("#verdict");
+  const { page } = launched;
+  // The problem of a device is told on its tab; the Overview keeps only the status tag of its row.
+  await expect(page.locator("#devices .device-row-summary").first()).toHaveText("Toner is empty");
+  await expect(page.locator("#verdict")).toBeEmpty();
+  await expect(page.locator("#verdict")).toBeHidden();
+  await openPrinter(page);
+  const verdict = page.locator(".printer .verdict");
   await expect(verdict.locator(".verdict-text")).toHaveText("Toner is empty");
   await expect(verdict.locator(".verdict-recommendation")).toHaveText("Replace the toner cartridge.");
   await expect(verdict.locator("ol.verdict-steps > li")).toHaveCount(7);
@@ -150,7 +154,8 @@ test("shows no banner when everything is ready, only the status tag in the devic
   await expect(tag).toHaveAttribute("data-severity", "ok");
   await expect(page.locator("#verdict")).toBeEmpty();
   await expect(page.locator("#verdict")).toBeHidden();
-  await expect(rows.nth(1).locator(".device-row-summary")).not.toHaveAttribute("data-severity");
+  await expect(rows.nth(1).locator(".device-row-summary")).toHaveText("Ready to scan");
+  await expect(page.locator(".printer .verdict")).toHaveCount(0);
 });
 
 test("lists every device on the Overview, scanners too", async () => {
@@ -159,7 +164,7 @@ test("lists every device on the Overview, scanners too", async () => {
   const rows = page.locator("#devices .device-row");
   await expect(rows).toHaveCount(2);
   await expect(rows.locator(".device-row-name")).toHaveText(["Brother HL-1210W series", "Canon LiDE 400"]);
-  await expect(rows.nth(1).locator(".device-row-summary")).toHaveText("Scanner");
+  await expect(rows.nth(1).locator(".device-row-summary")).toHaveText("The scanner is not connected over USB");
   await expect(page.locator(".printer")).toHaveCount(0);
 });
 

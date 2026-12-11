@@ -29,8 +29,9 @@ function currentRoute() {
 
 const deviceHref = (device) => `#/device/${encodeURIComponent(device.id)}`;
 
+/** The color of a device's dot: its Verdict, gray for a scanner whose connection is unknown. */
 function deviceStatus(device) {
-  return device.kind === "printer" ? device.verdict.severity : "none";
+  return device.verdict?.severity ?? "none";
 }
 
 function buildTabs() {
@@ -228,8 +229,9 @@ async function refresh() {
     view.result = result;
     checked.textContent = t("home.checked", { date: View.formatDate(result.checkedAt) });
     checked.dataset.checkedAt = result.checkedAt;
-    // With nothing wrong the device rows already say "Ready to print", so the banner only shows problems.
-    if (result.verdict.severity === "ok" && result.devices.length > 0) {
+    // A problem of one device is told on its own tab (its row here carries the status tag), so
+    // the Overview banner only shows what no device owns, like "No printers are set up".
+    if (result.verdict.severity === "ok" || result.verdict.deviceId) {
       verdict.replaceChildren();
       delete verdict.dataset.severity;
     } else {
@@ -321,11 +323,8 @@ function handleScanClick(event) {
 }
 
 function handleLanguageClick(event) {
-  const toggle = event.target.closest(".language-toggle");
   const option = event.target.closest(".language-option");
-  if (toggle) {
-    window.I18n.setLanguage(window.I18n.lang === "en" ? "pl" : "en");
-  } else if (option) {
+  if (option) {
     window.I18n.setLanguage(option.dataset.lang);
   }
 }

@@ -24,7 +24,8 @@ test("shows Overview, then one tab per device, with a status dot", async () => {
   await expect(tabs.locator(".tab-label")).toHaveText(["Overview", "Brother HL-1210W series", "Canon LiDE 400"]);
   await expect(tabs.nth(0).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
   await expect(tabs.nth(1).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
-  await expect(tabs.nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-none/);
+  // The scanner of this scenario is not on USB.
+  await expect(tabs.nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   // Tabs cannot be closed.
   await expect(page.locator(".tabs button:not(.tabs-more)")).toHaveCount(0);

@@ -176,8 +176,6 @@ module.exports = {
   "tray.open": "Otwórz {app}",
 
   // Window.
-  "language.toggle": "Język: polski",
-  "language.flag": "🇵🇱",
   "topbar.version": "Wersja",
   "topbar.devices": "Urządzenia",
   "nav.settings": "Ustawienia",
@@ -228,6 +226,10 @@ module.exports = {
   "usb.notSeen": "Nie wykryto przez USB",
   "device.scanner": "Skaner",
   "scanner.note": "Diagnoza skanera nie jest jeszcze obsługiwana.",
+
+  "scanner.verdict.ready": "Gotowy do skanowania",
+  "scanner.verdict.usbMissing": "Skaner nie jest podłączony przez USB",
+  "scanner.verdict.usbMissing.recommendation": "Sprawdź kabel i to, czy skaner jest włączony",
 
   // Scanning.
   "scan.document": "Skanuj dokument",

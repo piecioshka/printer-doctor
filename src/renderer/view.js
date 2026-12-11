@@ -122,6 +122,17 @@
     node.replaceChildren(...children);
   }
 
+  /** The Verdict banner of a device page; `null` when the device is fine or has no Verdict. */
+  function deviceVerdict(verdict) {
+    if (!verdict || verdict.severity === "ok") {
+      return null;
+    }
+    const banner = el("div", "verdict device-verdict");
+    banner.setAttribute("role", "status");
+    renderVerdict(banner, verdict);
+    return banner;
+  }
+
   function renderSupply(supply) {
     const row = el("li", "supply");
     row.append(el("span", "supply-name", supply.name));
@@ -317,6 +328,10 @@
     head.append(verdict);
     head.append(testPageButton(queue, busy.has(queue), printer.testBlocked));
     card.append(head);
+    const banner = deviceVerdict(printer.verdict);
+    if (banner) {
+      card.append(banner);
+    }
     if (!queue) {
       card.append(el("p", "test-page-blocked muted", t(`testPage.blocked.${printer.testBlocked}`)));
     } else if (notes.has(queue)) {
@@ -392,10 +407,18 @@
     const head = el("div", "printer-head");
     const actions = el("div", "scan-actions");
     actions.append(...SCAN_KINDS.map((kind) => scanButton(scanner, kind, busy)));
-    head.append(deviceTitle("scanner", scanner.name), actions);
+    head.append(deviceTitle("scanner", scanner.name));
+    if (scanner.verdict) {
+      const badge = el("span", "badge");
+      renderBadge(badge, scanner.verdict);
+      head.append(badge);
+    }
+    head.append(actions);
     card.append(head);
-    if (scanner.usbConnected === false) {
-      card.append(el("p", "test-page-blocked muted", t("scan.blocked.usb")));
+    // A scanner off USB says so in its banner; the disabled buttons repeat it in their tooltip.
+    const banner = deviceVerdict(scanner.verdict);
+    if (banner) {
+      card.append(banner);
     } else if (note) {
       card.append(renderScanNote(note));
     }
@@ -418,12 +441,12 @@
     const row = el("li", "device-row-item");
     const link = el("a", "device-row");
     link.href = href;
-    const status = device.kind === "printer" ? device.verdict.severity : "none";
+    const status = device.verdict?.severity ?? "none";
     const dot = el("span", `tab-dot tab-dot-${status}`);
     dot.setAttribute("aria-hidden", "true");
-    // The same tag as on the device page; a scanner gets one without a status color.
+    // The same tag as on the device page; a scanner whose connection is unknown gets a plain one.
     const summary = el("span", "badge device-row-summary");
-    if (device.kind === "printer") {
+    if (device.verdict) {
       renderBadge(summary, device.verdict);
     } else {
       summary.textContent = t("device.scanner");

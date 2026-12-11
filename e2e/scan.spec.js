@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { launch } = require("./helpers");
+const { launch, switchLanguage } = require("./helpers");
 
 let launched;
 
@@ -43,6 +43,18 @@ test("shows both scan buttons on the scanner header only", async () => {
   await expect(page.locator(".scan-button")).toHaveCount(0);
 });
 
+test("shows a connected scanner as ready, with a green dot on its tab", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await expect(page.locator("#devices .device-row").nth(1).locator(".device-row-summary")).toHaveText("Ready to scan");
+  await expect(page.locator("#devices .device-row").nth(1).locator(".tab-dot")).toHaveClass(/tab-dot-ok/);
+  await openScanner(page);
+  await expect(page.locator(".tabs .tab").nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-ok/);
+  await expect(page.locator(".scanner .printer-head .badge")).toHaveText("Ready to scan");
+  await expect(page.locator(".scanner .printer-head .badge")).toHaveAttribute("data-severity", "ok");
+  await expect(page.locator(".scanner .verdict")).toHaveCount(0);
+});
+
 test("blocks both buttons and says why when the scanner is not on USB", async () => {
   launched = await launch({ fixtures: "toner-empty" });
   const { page } = launched;
@@ -51,9 +63,14 @@ test("blocks both buttons and says why when the scanner is not on USB", async ()
   await expect(buttons).toHaveCount(2);
   await expect(buttons.first()).toBeDisabled();
   await expect(buttons.nth(1)).toBeDisabled();
-  await expect(page.locator(".scanner .test-page-blocked")).toHaveText(
-    "The scanner is not seen on USB; connect it first.",
+  await expect(buttons.first()).toHaveAttribute("title", "The scanner is not seen on USB; connect it first.");
+  const banner = page.locator(".scanner .verdict");
+  await expect(banner).toHaveAttribute("data-severity", "error");
+  await expect(banner.locator(".verdict-text")).toHaveText("The scanner is not connected over USB");
+  await expect(banner.locator(".verdict-recommendation")).toHaveText(
+    "Check the cable and that the scanner is switched on",
   );
+  await expect(page.locator(".tabs .tab").nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
 });
 
 test("scans a document into the chosen PDF and offers to show it in Finder", async () => {
@@ -127,7 +144,7 @@ test("refuses to show a file in Finder that was not scanned in this session", as
 test("words the buttons and the note in Polish", async () => {
   launched = await launch({ fixtures: "ready" });
   const { app, page } = launched;
-  await page.evaluate(() => window.I18n.setLanguage("pl"));
+  await switchLanguage(page, "pl");
   await openScanner(page);
   await expect(page.locator(".scan-button")).toHaveText(["Skanuj dokument", "Skanuj zdjęcie"]);
   await stubSaveDialog(app, "/tmp/made-up/Skan.pdf");
@@ -148,7 +165,6 @@ test("tints every kind of button on hover, but not a disabled one", async () => 
     page.locator(".scan-button").first(),
     page.locator(".tabs .tab").nth(1),
     page.locator(".topbar-link"),
-    page.locator(".language-toggle"),
   ];
   for (const control of controls) {
     expect(await background(control)).toBe(CLEAR);

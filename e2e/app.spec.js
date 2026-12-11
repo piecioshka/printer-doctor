@@ -150,41 +150,6 @@ test("centers everything in the top bar vertically", async () => {
   }
 });
 
-test("the flag glyph sits in the middle of the top bar, not just its box", async () => {
-  const { app, page } = launched;
-  // The emoji draws high inside its line box, so measure the painted pixels, not the box.
-  const rect = await page.evaluate(() => {
-    const box = document.querySelector(".language-toggle").getBoundingClientRect();
-    // Stop above the top bar's bottom border, which would count as ink.
-    return { x: Math.floor(box.x), y: 0, width: Math.ceil(box.width), height: 38 };
-  });
-  const ink = await app.evaluate(async ({ BrowserWindow }, area) => {
-    const image = await BrowserWindow.getAllWindows()[0].webContents.capturePage(area);
-    const { width, height } = image.getSize();
-    const pixels = image.toBitmap();
-    const distance = (index) =>
-      Math.abs(pixels[index] - pixels[0]) +
-      Math.abs(pixels[index + 1] - pixels[1]) +
-      Math.abs(pixels[index + 2] - pixels[2]);
-    const rows = [];
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
-        if (distance((y * width + x) * 4) > 60) {
-          rows.push(y);
-          break;
-        }
-      }
-    }
-    const scale = height / area.height;
-    return { top: rows[0] / scale, bottom: rows[rows.length - 1] / scale };
-  }, rect);
-  const middle = await page.evaluate(() => {
-    const bar = document.querySelector(".topbar").getBoundingClientRect();
-    return bar.top + bar.height / 2;
-  });
-  expect(Math.abs((ink.top + ink.bottom) / 2 - middle)).toBeLessThanOrEqual(1);
-});
-
 test("shows the app icon right before the name, inside the h1", async () => {
   const { page } = launched;
   const icon = page.locator(".topbar-logo > :first-child");

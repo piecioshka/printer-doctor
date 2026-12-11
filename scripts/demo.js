@@ -151,7 +151,8 @@ class Recorder {
 async function record(app, page) {
   const rec = new Recorder(app, page);
   const tab = (name) => page.locator(".tabs .tab", { hasText: name }).first();
-  const flag = page.locator(".language-toggle");
+  const settings = page.locator(".topbar-link");
+  const language = (lang) => page.locator(`.settings-language [data-lang="${lang}"]`);
 
   await page.waitForSelector("text=/toner/i");
   await rec.hold(2);
@@ -168,7 +169,8 @@ async function record(app, page) {
   await rec.hold(1.5);
 
   // Polish, then back to the Overview.
-  await rec.click(flag);
+  await rec.click(settings);
+  await rec.click(language("pl"));
   await page.waitForFunction(() => document.documentElement.lang === "pl");
   await rec.hold(1);
   await rec.click(tab(/^Przegląd|^Overview/));
@@ -176,7 +178,8 @@ async function record(app, page) {
   await rec.hold(2.5);
 
   // English again, so the loop starts where it ends.
-  await rec.click(flag);
+  await rec.click(settings);
+  await rec.click(language("en"));
   await page.waitForFunction(() => document.documentElement.lang === "en");
   await rec.hold(1.5);
   return { frames: rec.frames, poster };

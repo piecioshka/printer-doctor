@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { launch } = require("./helpers");
+const { launch, openPrinter, switchLanguage } = require("./helpers");
 
 const FIXTURES = "toner-empty";
 
@@ -11,31 +11,27 @@ test.afterEach(async () => {
 });
 
 const settingsLabel = (app) => app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById("settings")?.label);
-const flag = (page) => page.locator(".language-toggle");
-const verdictText = (page) => page.locator("#verdict .verdict-text");
+const lang = (page) => page.locator("html");
+// The status tag of the first device row on the Overview: the title of the printer's Verdict.
+const verdictText = (page) => page.locator("#devices .device-row-summary").first();
 
 test("starts in English even when the system language is Polish", async () => {
   launched = await launch({ fixtures: FIXTURES, env: { LANG: "pl_PL.UTF-8", LC_ALL: "pl_PL.UTF-8" } });
   const { app, page } = launched;
   await expect(verdictText(page)).toHaveText("Toner is empty");
-  await expect(flag(page)).toHaveText("🇬🇧");
-  await expect(flag(page)).toHaveAttribute("aria-label", "Language: English");
+  await expect(page.locator(".language-toggle")).toHaveCount(0);
   await expect(page.locator("#refresh")).toHaveText("Refresh");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(await settingsLabel(app)).toBe("Settings…");
 });
 
-test("the flag switches the UI, the diagnosis and the menu to Polish, and a restart keeps it", async () => {
+test("Settings > Language switches the UI, the diagnosis and the menu to Polish, and a restart keeps it", async () => {
   launched = await launch({ fixtures: FIXTURES });
   const { app, page, dataDir } = launched;
   await expect(verdictText(page)).toHaveText("Toner is empty");
-  await flag(page).click();
+  await switchLanguage(page, "pl");
 
-  await expect(flag(page)).toHaveText("🇵🇱");
-  await expect(flag(page)).toHaveAttribute("aria-label", "Język: polski");
   await expect(verdictText(page)).toHaveText("Toner jest pusty");
-  await expect(page.locator(".verdict-recommendation")).toHaveText("Wymień kasetę z tonerem.");
-  await expect(page.locator(".verdict-steps li")).toHaveCount(7);
   await expect(page.locator("#refresh")).toHaveText("Odśwież");
   await expect(page.locator(".page-title").first()).toHaveText("Diagnoza");
   await expect(page.locator(".topbar-link")).toHaveText("Ustawienia");
@@ -48,7 +44,9 @@ test("the flag switches the UI, the diagnosis and the menu to Polish, and a rest
   // The scanner page and the printer page are Polish too; raw codes stay as the printer sent them.
   await page.locator(".tabs .tab").nth(2).click();
   await expect(page.locator(".scanner-note")).toHaveText("Diagnoza skanera nie jest jeszcze obsługiwana.");
-  await page.locator(".tabs .tab").nth(1).click();
+  await openPrinter(page);
+  await expect(page.locator(".printer .verdict-recommendation")).toHaveText("Wymień kasetę z tonerem.");
+  await expect(page.locator(".printer .verdict-steps li")).toHaveCount(7);
   await expect(page.locator("#page-device .test-page-button").first()).toHaveText("Wydrukuj stronę testową");
   await expect(page.locator("#page-device .finding-code").first()).toHaveText(/^[a-z.-]+$/);
   await page.keyboard.press("?");
@@ -60,14 +58,14 @@ test("the flag switches the UI, the diagnosis and the menu to Polish, and a rest
   launched = await launch({ fixtures: FIXTURES, dataDir });
   const restarted = launched;
   await expect(verdictText(restarted.page)).toHaveText("Toner jest pusty");
-  await expect(flag(restarted.page)).toHaveText("🇵🇱");
+  await expect(lang(restarted.page)).toHaveAttribute("lang", "pl");
   await expect.poll(() => settingsLabel(restarted.app)).toBe("Ustawienia…");
 
   // Load once more while watching the DOM: no English text is ever painted.
   await restarted.app.context().addInitScript(() => {
     window.seen = { verdicts: [], refresh: [] };
     new MutationObserver(() => {
-      const verdict = document.querySelector("#verdict .verdict-text");
+      const verdict = document.querySelector("#devices .device-row-summary");
       if (verdict) {
         window.seen.verdicts.push(verdict.textContent);
       }
@@ -89,7 +87,7 @@ test("the flag switches the UI, the diagnosis and the menu to Polish, and a rest
 test("the Language section in Settings switches back to English", async () => {
   launched = await launch({ fixtures: FIXTURES });
   const { app, page } = launched;
-  await flag(page).click();
+  await switchLanguage(page, "pl");
   await expect(verdictText(page)).toHaveText("Toner jest pusty");
   await page.locator(".topbar-link").click();
   const section = page.locator(".settings-language");
@@ -102,7 +100,7 @@ test("the Language section in Settings switches back to English", async () => {
   await section.locator("[data-lang='en']").click();
   await expect(section.locator("[data-lang='en']")).toHaveAttribute("aria-pressed", "true");
   await expect(section.locator("[data-lang='pl']")).toHaveAttribute("aria-pressed", "false");
-  await expect(flag(page)).toHaveText("🇬🇧");
+  await expect(lang(page)).toHaveAttribute("lang", "en");
   await expect(page.locator("#page-settings .page-title")).toHaveText("Settings");
   expect(await page.evaluate(() => localStorage.getItem("printer-doctor:lang"))).toBe("en");
   await expect.poll(() => settingsLabel(app)).toBe("Settings…");
@@ -118,13 +116,13 @@ test("an unknown stored language falls back to English", async () => {
   await launched.app.close();
   launched = await launch({ fixtures: FIXTURES, dataDir });
   await expect(verdictText(launched.page)).toHaveText("Toner is empty");
-  await expect(flag(launched.page)).toHaveText("🇬🇧");
+  await expect(lang(launched.page)).toHaveAttribute("lang", "en");
 });
 
 test("the test page dialog and note follow the Polish choice", async () => {
   launched = await launch({ fixtures: FIXTURES });
   const { app, page } = launched;
-  await flag(page).click();
+  await switchLanguage(page, "pl");
   await expect(verdictText(page)).toHaveText("Toner jest pusty");
   await app.evaluate(({ dialog }) => {
     globalThis.dialogCalls = [];
@@ -143,7 +141,7 @@ test("the test page dialog and note follow the Polish choice", async () => {
   expect(call.message).toBe("Wydrukować stronę testową na drukarce Brother HL-1210W series?");
 
   // The note was kept as a result, so switching back words it in English.
-  await flag(page).click();
+  await switchLanguage(page, "en");
   await expect(page.locator(".test-page-note")).toHaveText(/check that paper came out/);
 });
 
@@ -169,7 +167,6 @@ test("falls back to built-in English texts when the dictionary cannot be loaded"
   await expect(verdictText(page)).toHaveText("Toner is empty");
   await expect(page.locator("#refresh")).toHaveText("Refresh");
   await expect(page.locator(".tabs .tab .tab-label").first()).toHaveText("Overview");
-  await expect(flag(page)).toHaveText("🇬🇧");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).not.toHaveClass(/i18n-pending/);
   expect(errors.filter((text) => !text.includes("no dictionary"))).toEqual([]);

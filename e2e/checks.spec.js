@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { launch, openPrinter } = require("./helpers");
+const { launch, openPrinter, switchLanguage } = require("./helpers");
 
 let launched;
 
@@ -107,7 +107,7 @@ test("rows are tinted by status, dense, and line up", async () => {
 test("keeps the Polish wording and one text color for every title", async () => {
   launched = await launch({ fixtures: "healthy" });
   const { page } = launched;
-  await page.locator(".language-toggle").click();
+  await switchLanguage(page, "pl");
   await expect(page.locator("#refresh")).toHaveText("Odśwież");
   await openPrinter(page);
   const findings = await diagnosis(page, "pl");

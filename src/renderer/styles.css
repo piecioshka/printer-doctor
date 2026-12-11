@@ -241,22 +241,6 @@ body {
   -webkit-app-region: no-drag;
 }
 
-/* The flag of the active language; a click switches to the other one. */
-.language-toggle {
-  height: var(--control-height);
-  /* The emoji draws high in its line box; 3 px at the top puts its pixels on the bar's middle. */
-  padding: 3px 6px 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.language-toggle:hover {
-  background: var(--border);
-}
-
 .topbar-link {
   padding: 4px 10px;
   border-radius: 6px;
@@ -437,6 +421,10 @@ body {
 
 .verdict-steps > li {
   margin-bottom: 2px;
+}
+
+.device-verdict {
+  margin: 12px 0 0;
 }
 
 .verdict:empty {

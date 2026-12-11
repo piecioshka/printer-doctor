@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { launch, openPrinter } = require("./helpers");
+const { launch, openPrinter, switchLanguage } = require("./helpers");
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 
@@ -194,7 +194,7 @@ for (const [fixtures, lang] of [
     launched = await launch({ fixtures });
     const { app, page } = launched;
     if (lang === "pl") {
-      await page.locator(".language-toggle").click();
+      await switchLanguage(page, "pl");
       await expect(page.locator("html")).toHaveAttribute("lang", "pl");
     }
     await wideWindow(app, page);
