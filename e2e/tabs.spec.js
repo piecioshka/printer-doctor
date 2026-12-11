@@ -33,6 +33,18 @@ test("shows Overview, then one tab per device, with a status dot", async () => {
   await expect(page.locator("#page-home .device-row")).toHaveCount(2);
 });
 
+test("shows the full device names when the top bar has room", async () => {
+  launched = await launch({ fixtures: "toner-empty" });
+  const { app, page } = launched;
+  await resize(app, page, 1200);
+  const labels = visibleTabs(page).locator(".tab-label");
+  await expect(labels).toHaveCount(3);
+  const truncated = await labels.evaluateAll((nodes) =>
+    nodes.filter((node) => node.scrollWidth > node.clientWidth).map((node) => node.textContent),
+  );
+  expect(truncated).toEqual([]);
+});
+
 test("opens the page of a printer and of a scanner", async () => {
   launched = await launch({ fixtures: "toner-empty" });
   const { page } = launched;

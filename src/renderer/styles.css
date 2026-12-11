@@ -126,12 +126,15 @@ body {
   overflow: hidden;
 }
 
+/* A tab takes the width of its full name and shrinks (down to 120 px, with an ellipsis) only when
+   the strip runs out of room; past that, tabs go behind the "»" button. */
 .tab {
   display: flex;
-  flex: 0 1 180px;
+  flex: 0 1 auto;
   align-items: center;
   gap: 6px;
   min-width: 120px;
+  max-width: 320px;
   height: 28px;
   padding: 0 10px;
   border-radius: 6px;
