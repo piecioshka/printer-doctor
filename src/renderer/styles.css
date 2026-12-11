@@ -677,6 +677,10 @@ body {
   margin-left: auto;
 }
 
+.device-row-summary:not([data-severity]) {
+  color: var(--muted);
+}
+
 .scanner-note {
   margin: 12px 0 0;
 }

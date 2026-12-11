@@ -210,7 +210,13 @@ async function refresh() {
     view.result = result;
     checked.textContent = t("home.checked", { date: View.formatDate(result.checkedAt) });
     checked.dataset.checkedAt = result.checkedAt;
-    View.renderVerdict(verdict, result.verdict);
+    // With nothing wrong the device rows already say "Ready to print", so the banner only shows problems.
+    if (result.verdict.severity === "ok" && result.devices.length > 0) {
+      verdict.replaceChildren();
+      delete verdict.dataset.severity;
+    } else {
+      View.renderVerdict(verdict, result.verdict);
+    }
     list.replaceChildren(...result.devices.map((device) => View.renderDeviceRow(device, deviceHref(device))));
   } catch {
     // Never leave an older diagnosis on screen next to the error.

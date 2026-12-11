@@ -349,13 +349,14 @@
     const status = device.kind === "printer" ? device.verdict.severity : "none";
     const dot = el("span", `tab-dot tab-dot-${status}`);
     dot.setAttribute("aria-hidden", "true");
-    const summary = device.kind === "printer" ? device.verdict.text : t("device.scanner");
-    link.append(
-      dot,
-      window.Icons.createDeviceIcon(device.kind),
-      el("span", "device-row-name", device.name),
-      el("span", "device-row-summary muted", summary),
-    );
+    // The same tag as on the device page; a scanner gets one without a status color.
+    const summary = el("span", "badge device-row-summary");
+    if (device.kind === "printer") {
+      renderBadge(summary, device.verdict);
+    } else {
+      summary.textContent = t("device.scanner");
+    }
+    link.append(dot, window.Icons.createDeviceIcon(device.kind), el("span", "device-row-name", device.name), summary);
     row.append(link);
     return row;
   }

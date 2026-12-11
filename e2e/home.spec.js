@@ -139,6 +139,20 @@ test("dates every printer-reported finding and warns that the status is old", as
   await expect(page.locator(".finding", { hasText: "Toner is low" })).toHaveCount(0);
 });
 
+test("shows no banner when everything is ready, only the status tag in the device row", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  const rows = page.locator("#devices .device-row");
+  await expect(rows).toHaveCount(2);
+  const tag = rows.nth(0).locator(".device-row-summary");
+  await expect(tag).toHaveText("Ready to print");
+  await expect(tag).toHaveClass(/\bbadge\b/);
+  await expect(tag).toHaveAttribute("data-severity", "ok");
+  await expect(page.locator("#verdict")).toBeEmpty();
+  await expect(page.locator("#verdict")).toBeHidden();
+  await expect(rows.nth(1).locator(".device-row-summary")).not.toHaveAttribute("data-severity");
+});
+
 test("lists every device on the Overview, scanners too", async () => {
   launched = await launch({ fixtures: "toner-empty" });
   const { page } = launched;

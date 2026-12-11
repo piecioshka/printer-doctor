@@ -81,7 +81,7 @@ English is the default and the system language is never consulted. Dictionaries 
 
 ## Fixtures
 
-`PRINTER_DOCTOR_FIXTURES=<absolute dir>` makes the collector read files from that directory instead of running the system tools. Scenarios live in `test/fixtures/`: `toner-empty`, `healthy`, `unplugged`, `queue-stopped`, `held-job`, `no-printers`, `cups-down` and `many-devices` (15 printers, for the tab overflow). An optional `lpstat-v.error.txt` makes `lpstat` fail with its text as the error (`cups-down`).
+`PRINTER_DOCTOR_FIXTURES=<absolute dir>` makes the collector read files from that directory instead of running the system tools. Scenarios live in `test/fixtures/`: `toner-empty`, `healthy`, `ready` (`healthy` with the status reported just now), `unplugged`, `queue-stopped`, `held-job`, `no-printers`, `cups-down` and `many-devices` (15 printers, for the tab overflow). An optional `lpstat-v.error.txt` makes `lpstat` fail with its text as the error (`cups-down`).
 
 - `lpstat-d.txt` holds the default destination (`lpstat -d`), which decides the default queue and the first printer.
 - `after-test-page/` is an overlay: after the fixture test page "prints", its files replace the same-named files of the scenario, so the diagnosis shows fresh data.
