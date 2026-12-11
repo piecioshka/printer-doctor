@@ -13,7 +13,7 @@ A **Device** that prints, identified by its serial number. It owns its **Supplie
 _Avoid_: Machine
 
 **Scanner**:
-A **Device** that only scans, which the system also lists as a **Queue**. The app shows its connection and queue state but does not diagnose scanning.
+A **Device** that only scans, which the system also lists as a **Queue**. The app shows its connection and queue state and can scan from it, but does not diagnose scanning. Scans are not **Jobs**: the system's queue of a **Scanner** never holds any.
 _Avoid_: Printer (for a scanner)
 
 **Queue**:

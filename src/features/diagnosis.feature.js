@@ -47,11 +47,16 @@ async function runDiagnosis(_event, lang) {
   return state.last;
 }
 
+/** The devices of the last diagnosis, empty before the first one. */
+function lastDevices() {
+  return state.last?.devices ?? [];
+}
+
 /** The printer in the last diagnosis that owns this queue, `null` for scanners and unknown queues. */
 function printerOfQueue(queue) {
-  const devices = state.last?.devices ?? [];
   return (
-    devices.find((device) => device.kind === "printer" && device.queues.some((item) => item.name === queue)) ?? null
+    lastDevices().find((device) => device.kind === "printer" && device.queues.some((item) => item.name === queue)) ??
+    null
   );
 }
 
@@ -110,4 +115,4 @@ function registerDiagnosis() {
   ipcMain.handle("diagnosis:print-test-page", handlePrintTestPage);
 }
 
-module.exports = { registerDiagnosis };
+module.exports = { registerDiagnosis, lastDevices };

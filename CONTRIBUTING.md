@@ -4,6 +4,7 @@
 
 - macOS
 - Node.js from `.nvmrc`
+- Swift from the Xcode Command Line Tools (`xcode-select --install`), to compile the scan helper
 
 ## Setup
 
@@ -16,18 +17,19 @@ Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal insid
 
 ## Scripts
 
-| Command               | What it does                                                                                                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`           | Runs the app from source                                                                                                                                                         |
-| `npm run dev`         | Runs the app with nodemon and restarts it when `index.js` or a file in `src/` changes                                                                                            |
-| `npm run e2e`         | End-to-end tests with Playwright `_electron`, always headless, data in `tmp/e2e/`                                                                                                |
-| `npm test`            | Unit tests with Vitest (`test/**/*.test.js`)                                                                                                                                     |
-| `npm run ci`          | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                                                                     |
-| `npm run dist`        | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                                                             |
-| `npm run install:app` | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                                                        |
-| `npm run screenshots` | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `demo` fixtures (headless, made-up devices)                                           |
-| `npm run demo`        | Records `docs/demo.gif` and its poster `docs/demo-poster.png` from the `demo` fixtures (headless; draws the window frame and the cursor; needs ffmpeg); not part of `npm run ci` |
-| `npm run format`      | Formats every file with Prettier                                                                                                                                                 |
+| Command                | What it does                                                                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`            | Runs the app from source                                                                                                                                                         |
+| `npm run build:helper` | Compiles `native/scan-helper.swift` into `native/build/scan-helper` (universal, ad hoc signed) when the source is newer; runs before `start`, `dev`, `dist` and `install:app`    |
+| `npm run dev`          | Runs the app with nodemon and restarts it when `index.js` or a file in `src/` changes                                                                                            |
+| `npm run e2e`          | End-to-end tests with Playwright `_electron`, always headless, data in `tmp/e2e/`                                                                                                |
+| `npm test`             | Unit tests with Vitest (`test/**/*.test.js`)                                                                                                                                     |
+| `npm run ci`           | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                                                                     |
+| `npm run dist`         | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                                                             |
+| `npm run install:app`  | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                                                        |
+| `npm run screenshots`  | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `demo` fixtures (headless, made-up devices)                                           |
+| `npm run demo`         | Records `docs/demo.gif` and its poster `docs/demo-poster.png` from the `demo` fixtures (headless; draws the window frame and the cursor; needs ffmpeg); not part of `npm run ci` |
+| `npm run format`       | Formats every file with Prettier                                                                                                                                                 |
 
 ## Project structure
 
@@ -39,6 +41,10 @@ Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal insid
 | `src/features/tray.feature.js`       | Menu bar icon and its menu                                                                                                                                                                                         |
 | `src/features/settings.feature.js`   | Settings in the main process: app info, locations, Show in Finder, Uninstall                                                                                                                                       |
 | `src/system/collect.js`              | Collects the raw output of `lpstat`, `ipptool`, `ioreg` and the CUPS error log (read-only), or reads fixture files                                                                                                 |
+| `src/system/scan.js`                 | Runs the scan helper with the preset of a scan kind (`document`, `photo`) and reads its outcome                                                                                                                    |
+| `src/features/scan.feature.js`       | Scanning in the main process: the save dialog, the helper, Show in Finder for scanned files                                                                                                                        |
+| `native/scan-helper.swift`           | The scan helper: a command line tool over ImageCaptureCore that scans the whole glass into one file                                                                                                                |
+| `scripts/build-scan-helper.sh`       | Compiles the scan helper                                                                                                                                                                                           |
 | `src/diagnosis/`                     | Parsers, the model, the checks, the reasons and the verdict                                                                                                                                                        |
 | `src/helpers/app-info.helper.js`     | Pure helpers: bundle path, build info, the list of locations, the dated Trash folder                                                                                                                               |
 | `src/helpers/notification.helper.js` | Native notifications                                                                                                                                                                                               |
@@ -68,6 +74,12 @@ CUPS keeps the printer's reasons and supply levels from the last time it talked 
 ## Tabs
 
 `src/renderer/tabs.js` draws the tab strip in the top bar: Overview first, then one tab per device (`#/device/<id>`), each with a status dot. Tabs that do not fit go behind a "»" menu and the active tab is always visible; the strip never scrolls. The Overview lists the devices as rows linking to their tabs. A scanner tab shows only its connection and queue, since scanners are not diagnosed. The device page has a "Print test page" action (`src/system/test-page.js`): after a native confirmation it prints a bundled one-page PDF with `lp`, follows the job with `ipptool` until it ends or 60 s pass, then, when `printer-commands` lists `ReportLevels`, sends that CUPS command (`src/system/report-levels.txt`, no paper) so the driver reports fresh levels, and refreshes the diagnosis. `run` and `sleep` are injected, so tests never touch a printer.
+
+## Scanning
+
+A scanner tab has two actions, "Scan document" (300 dpi PDF) and "Scan photo" (600 dpi JPEG); the presets are `SCAN_PRESETS` in `src/system/scan.js`. A click asks where to save the file with the native save dialog (Documents for a document, Pictures for a photo), then runs the scan helper and shows where the file went, with _Show in Finder_ (only for files scanned in this session).
+
+The helper (`native/scan-helper.swift`) exists because macOS has no command line scanning tool: it uses ImageCaptureCore, the framework behind the system's own scanning, so it needs no driver and no permission. It finds the scanner by the UUID in the queue's `ippusb://<uuid>` URI (by name for other queues), scans the whole flatbed glass in color and prints one JSON object per line; the last one is `done` with the path or `error` with a `code` and a `message`. `scan-helper list` prints the scanners the system sees. A packaged app carries it as `Contents/Resources/scan-helper` (`extraResources`), since a binary cannot run from `app.asar`. Systems other than macOS skip the build: fixture mode never runs the helper and pretends the page was saved.
 
 ## Bundled files
 

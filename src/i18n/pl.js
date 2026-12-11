@@ -228,4 +228,21 @@ module.exports = {
   "usb.notSeen": "Nie wykryto przez USB",
   "device.scanner": "Skaner",
   "scanner.note": "Diagnoza skanera nie jest jeszcze obsługiwana.",
+
+  // Scanning.
+  "scan.document": "Skanuj dokument",
+  "scan.document.busy": "Skanowanie dokumentu…",
+  "scan.photo": "Skanuj zdjęcie",
+  "scan.photo.busy": "Skanowanie zdjęcia…",
+  "scan.fileName": "Skan {date}",
+  "scan.dialog.button": "Skanuj",
+  "scan.saved": "Zapisano w {path}",
+  "scan.error": "Nie udało się zeskanować: {message}",
+  "scan.blocked.usb": "Skaner nie jest widoczny na USB; najpierw go podłącz.",
+  "scan.failure.notFound": "skaner nie odpowiedział; sprawdź kabel i to, czy nie używa go inna aplikacja",
+  "scan.failure.timeout": "skanowanie nie skończyło się na czas",
+  "scan.failure.disconnected": "skaner został odłączony",
+  "scan.failure.noHelper": "brakuje części aplikacji odpowiedzialnej za skanowanie; zainstaluj aplikację ponownie",
+  "scan.failure.helper": "część aplikacji odpowiedzialna za skanowanie nie odpowiedziała",
+  "scan.failure.notScanner": "ostatnie sprawdzenie nie znalazło tego skanera; odśwież i spróbuj ponownie",
 };

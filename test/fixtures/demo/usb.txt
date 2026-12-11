@@ -72,6 +72,16 @@
   |       "kUSBVendorString" = "Brother"
   |     }
   |     
+  | +-o LiDE 900@01200000  <class IOUSBHostDevice, id 0x100002ef0, registered, matched, active, busy 0 (18 ms), retain 30>
+  |     {
+  |       "USB Product Name" = "LiDE 900"
+  |       "USB Vendor Name" = "Canon"
+  |       "idVendor" = 1193
+  |       "kUSBProductString" = "LiDE 900"
+  |       "USB Serial Number" = "A0B000"
+  |       "kUSBVendorString" = "Canon"
+  |     }
+  |     
   +-o AppleT8122USBXHCI@01000000  <class AppleT8122USBXHCI, id 0x1000003ed, registered, matched, active, busy 0 (13 ms), retain 37>
   |   {
   |     "IOClass" = "AppleT8122USBXHCI"

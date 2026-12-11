@@ -1,0 +1,136 @@
+const { test, expect } = require("@playwright/test");
+const { launch } = require("./helpers");
+
+let launched;
+
+test.afterEach(async () => {
+  await launched.app.close();
+});
+
+/** Replaces the save dialog: answers with `filePath` (`null` cancels) after `delay` ms. Keeps the calls. */
+async function stubSaveDialog(app, filePath, delay = 0) {
+  await app.evaluate(
+    ({ dialog }, [target, wait]) => {
+      globalThis.saveDialogCalls = [];
+      dialog.showSaveDialog = async (...args) => {
+        globalThis.saveDialogCalls.push(args[args.length - 1]);
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        return target === null ? { canceled: true } : { canceled: false, filePath: target };
+      };
+    },
+    [filePath, delay],
+  );
+}
+
+async function openScanner(page) {
+  await page.locator(".tabs .tab").nth(2).click();
+  await page.locator("#page-device .scanner").waitFor();
+}
+
+test("shows both scan buttons on the scanner header only", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await openScanner(page);
+  const buttons = page.locator(".scanner .printer-head .scan-button");
+  await expect(buttons).toHaveText(["Scan document", "Scan photo"]);
+  await expect(buttons.first()).toHaveAttribute("data-device", "Canon_LiDE_400");
+  await expect(buttons.first()).toBeEnabled();
+  await page.locator(".tabs .tab").nth(1).click();
+  await page.locator("#page-device .printer").waitFor();
+  await expect(page.locator(".scan-button")).toHaveCount(0);
+});
+
+test("blocks both buttons and says why when the scanner is not on USB", async () => {
+  launched = await launch({ fixtures: "toner-empty" });
+  const { page } = launched;
+  await openScanner(page);
+  const buttons = page.locator(".scan-button");
+  await expect(buttons).toHaveCount(2);
+  await expect(buttons.first()).toBeDisabled();
+  await expect(buttons.nth(1)).toBeDisabled();
+  await expect(page.locator(".scanner .test-page-blocked")).toHaveText(
+    "The scanner is not seen on USB; connect it first.",
+  );
+});
+
+test("scans a document into the chosen PDF and offers to show it in Finder", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { app, page } = launched;
+  await openScanner(page);
+  await stubSaveDialog(app, "/tmp/made-up/Scan");
+  await app.evaluate(({ shell }) => {
+    globalThis.revealed = [];
+    shell.showItemInFolder = (target) => globalThis.revealed.push(target);
+  });
+  await page.locator(".scan-button", { hasText: "Scan document" }).click();
+  // The format decides the extension, whatever the user typed.
+  await expect(page.locator(".scan-note")).toContainText("Saved to /tmp/made-up/Scan.pdf");
+  await expect(page.locator(".scan-button").first()).toHaveText("Scan document");
+  await expect(page.locator(".scan-button").first()).toBeEnabled();
+  const calls = await app.evaluate(() => globalThis.saveDialogCalls);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].defaultPath).toMatch(/Scan \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}\.pdf$/);
+  expect(calls[0].filters).toEqual([{ name: "PDF", extensions: ["pdf"] }]);
+  await page.locator(".scan-reveal").click();
+  await expect.poll(() => app.evaluate(() => globalThis.revealed)).toEqual(["/tmp/made-up/Scan.pdf"]);
+});
+
+test("scans a photo as a JPEG", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { app, page } = launched;
+  await openScanner(page);
+  await stubSaveDialog(app, "/tmp/made-up/Photo.jpg");
+  await page.locator(".scan-button", { hasText: "Scan photo" }).click();
+  await expect(page.locator(".scan-note")).toContainText("Saved to /tmp/made-up/Photo.jpg");
+  const calls = await app.evaluate(() => globalThis.saveDialogCalls);
+  expect(calls[0].defaultPath).toMatch(/\.jpg$/);
+});
+
+test("shows the working label and blocks both buttons while scanning", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { app, page } = launched;
+  await openScanner(page);
+  await stubSaveDialog(app, "/tmp/made-up/Scan.pdf", 800);
+  const buttons = page.locator(".scan-button");
+  await buttons.first().click();
+  await expect(buttons.first()).toHaveText("Scanning document…");
+  await expect(buttons.first()).toHaveAttribute("aria-busy", "true");
+  await expect(buttons.first()).toBeDisabled();
+  await expect(buttons.nth(1)).toHaveText("Scan photo");
+  await expect(buttons.nth(1)).toBeDisabled();
+  await expect(page.locator(".scan-note")).toBeVisible();
+  await expect(buttons.nth(1)).toBeEnabled();
+});
+
+test("leaves no note when the save dialog is canceled", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { app, page } = launched;
+  await openScanner(page);
+  await stubSaveDialog(app, null);
+  await page.locator(".scan-button").first().click();
+  await expect.poll(() => app.evaluate(() => globalThis.saveDialogCalls.length)).toBe(1);
+  await expect(page.locator(".scan-button").first()).toBeEnabled();
+  await expect(page.locator(".scan-note")).toHaveCount(0);
+});
+
+test("refuses to show a file in Finder that was not scanned in this session", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { page } = launched;
+  await openScanner(page);
+  const error = await page.evaluate(() => window.app.revealScan("/etc/hosts").catch((reason) => reason.message));
+  expect(error).toContain("unknown scan");
+});
+
+test("words the buttons and the note in Polish", async () => {
+  launched = await launch({ fixtures: "ready" });
+  const { app, page } = launched;
+  await page.evaluate(() => window.I18n.setLanguage("pl"));
+  await openScanner(page);
+  await expect(page.locator(".scan-button")).toHaveText(["Skanuj dokument", "Skanuj zdjęcie"]);
+  await stubSaveDialog(app, "/tmp/made-up/Skan.pdf");
+  await page.locator(".scan-button").first().click();
+  await expect(page.locator(".scan-note")).toContainText("Zapisano w /tmp/made-up/Skan.pdf");
+  await expect(page.locator(".scan-reveal")).toHaveText("Pokaż w Finderze");
+  const calls = await app.evaluate(() => globalThis.saveDialogCalls);
+  expect(calls[0].defaultPath).toMatch(/Skan \d{4}-/);
+});

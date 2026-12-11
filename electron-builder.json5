@@ -4,6 +4,8 @@
   copyright: "Copyright © 2026 Piotr Kowalski <piecioshka@gmail.com>",
   asar: true,
   files: ["index.js", "src/**/*", "icons/**/*", "assets/**/*", "package.json"],
+  // A binary cannot run from inside app.asar, so the scan helper sits next to it in Resources.
+  extraResources: [{ from: "native/build/scan-helper", to: "scan-helper" }],
   mac: {
     target: ["dmg", "zip"],
     icon: "./icons/app-icon.png",

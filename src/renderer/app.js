@@ -88,7 +88,8 @@ function renderDevicePage(device) {
   // Notes are kept as results and worded at render time, so they follow a language switch.
   const notes = new Map([...testPageUi.results].map(([queue, result]) => [queue, testPageNote(queue, result)]));
   const ui = { notes, busy: testPageUi.busy, checksClosed: checksClosed.has(device.id) };
-  const card = device.kind === "printer" ? View.renderPrinter(device, open, ui) : View.renderScanner(device);
+  const scan = { busy: scanUi.busy.get(device.id) ?? null, note: scanNote(scanUi.results.get(device.id)) };
+  const card = device.kind === "printer" ? View.renderPrinter(device, open, ui) : View.renderScanner(device, scan);
   container.replaceChildren(card);
 }
 
@@ -187,6 +188,23 @@ function testPageNote(queue, result) {
   return { kind: "error", text: t("testPage.ended", { state: View.stateLabel(result.state) }) };
 }
 
+// Per scanner: the kind of scan running on it and the outcome of the last one.
+const scanUi = { busy: new Map(), results: new Map() };
+const SCAN_FAILURES = ["notFound", "timeout", "disconnected", "noHelper", "helper", "notScanner"];
+
+/** The note for a scan result as `{ kind, text, path }`, `null` without a result. */
+function scanNote(result) {
+  if (!result) {
+    return null;
+  }
+  if (result.status === "done") {
+    return { kind: "info", text: t("scan.saved", { path: result.path }), path: result.path };
+  }
+  // Failures of our own get a translated wording; what the system said stays as it was.
+  const message = SCAN_FAILURES.includes(result.code) ? t(`scan.failure.${result.code}`) : result.message;
+  return { kind: "error", text: t("scan.error", { message }) };
+}
+
 function renderRefreshLabel() {
   document.getElementById("refresh").textContent = t(refreshing ? "home.refreshing" : "home.refresh");
 }
@@ -272,6 +290,36 @@ function handleTestPageClick(event) {
   }
 }
 
+async function scan(deviceId, kind) {
+  if (scanUi.busy.has(deviceId)) {
+    return;
+  }
+  scanUi.busy.set(deviceId, kind);
+  scanUi.results.delete(deviceId);
+  render();
+  try {
+    const result = await window.app.scan(deviceId, kind);
+    if (result.status !== "canceled") {
+      scanUi.results.set(deviceId, result);
+    }
+  } catch (error) {
+    scanUi.results.set(deviceId, { status: "error", code: null, message: error.message });
+  } finally {
+    scanUi.busy.delete(deviceId);
+    render();
+  }
+}
+
+function handleScanClick(event) {
+  const button = event.target.closest(".scan-button");
+  const reveal = event.target.closest(".scan-reveal");
+  if (button) {
+    scan(button.dataset.device, button.dataset.kind);
+  } else if (reveal) {
+    window.app.revealScan(reveal.dataset.path);
+  }
+}
+
 function handleLanguageClick(event) {
   const toggle = event.target.closest(".language-toggle");
   const option = event.target.closest(".language-option");
@@ -295,6 +343,7 @@ async function start() {
   disableTabNavigation();
   await window.I18n.init();
   document.addEventListener("click", handleTestPageClick);
+  document.addEventListener("click", handleScanClick);
   document.addEventListener("click", handleLanguageClick);
   document.addEventListener("toggle", handleChecksToggle, true);
   document.addEventListener("i18n:change", handleLanguageChange);

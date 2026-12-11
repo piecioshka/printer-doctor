@@ -10,10 +10,13 @@
     "url": "https://piecioshka.pl/"
   },
   "scripts": {
+    "build:helper": "./scripts/build-scan-helper.sh",
+    "prestart": "npm run build:helper",
     "start": "electron .",
+    "predev": "npm run build:helper",
     "dev": "nodemon",
     "e2e": "playwright test",
-    "predist": "node scripts/build-info.js",
+    "predist": "node scripts/build-info.js && npm run build:helper",
     "dist": "electron-builder --mac",
     "install:app": "./scripts/install-app.sh",
     "test": "vitest run",

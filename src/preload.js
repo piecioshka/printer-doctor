@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld("app", {
   revealLocation: (target) => ipcRenderer.invoke("app:reveal-location", target),
   diagnose: (lang) => ipcRenderer.invoke("diagnosis:run", lang),
   printTestPage: (queue) => ipcRenderer.invoke("diagnosis:print-test-page", queue),
+  scan: (deviceId, kind) => ipcRenderer.invoke("scan:run", deviceId, kind),
+  revealScan: (target) => ipcRenderer.invoke("scan:reveal", target),
   uninstall: () => ipcRenderer.invoke("app:uninstall"),
   setLanguage: (lang) => ipcRenderer.invoke("app:set-language", lang),
   dictionary: (lang) => ipcRenderer.invoke("i18n:dictionary", lang),

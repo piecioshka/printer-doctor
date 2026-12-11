@@ -235,4 +235,21 @@
   "usb.notSeen": "Not seen on USB",
   "device.scanner": "Scanner",
   "scanner.note": "Scanner diagnosis is not supported yet.",
+
+  // Scanning.
+  "scan.document": "Scan document",
+  "scan.document.busy": "Scanning document…",
+  "scan.photo": "Scan photo",
+  "scan.photo.busy": "Scanning photo…",
+  "scan.fileName": "Scan {date}",
+  "scan.dialog.button": "Scan",
+  "scan.saved": "Saved to {path}",
+  "scan.error": "Could not scan: {message}",
+  "scan.blocked.usb": "The scanner is not seen on USB; connect it first.",
+  "scan.failure.notFound": "the scanner did not answer; check the cable and that no other app is using it",
+  "scan.failure.timeout": "the scan did not finish in time",
+  "scan.failure.disconnected": "the scanner was disconnected",
+  "scan.failure.noHelper": "the scanning part of the app is missing; install the app again",
+  "scan.failure.helper": "the scanning part of the app did not answer",
+  "scan.failure.notScanner": "the last check did not find this scanner; refresh and try again",
 });

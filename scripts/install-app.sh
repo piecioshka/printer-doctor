@@ -8,6 +8,7 @@ name="Printer Doctor"
 target="/Applications/$name.app"
 
 node scripts/build-info.js
+./scripts/build-scan-helper.sh
 npx electron-builder --mac --dir
 
 # dist/ may hold older builds for other architectures (dist/mac, dist/mac-arm64): take the newest.

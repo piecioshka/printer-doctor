@@ -6,10 +6,13 @@ const { parseLpstatDevices } = require("../diagnosis/parse-lpstat");
 const TIMEOUT_MS = 10_000;
 const PRINTER_REQUEST = "get-printer-attributes.test";
 
-/** Runs a read-only command without a shell; never rejects (timeout/ENOENT give `code: null`). */
-function run(cmd, args) {
+/**
+ * Runs a command without a shell; never rejects (timeout/ENOENT give `code: null`). The default
+ * timeout suits the read-only system tools; a slower command passes its own.
+ */
+function run(cmd, args, { timeout = TIMEOUT_MS } = {}) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(cmd, args, { timeout, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error && typeof error.code !== "number") {
         resolve({ stdout: stdout || "", stderr: error.message, code: null });
         return;

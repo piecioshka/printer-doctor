@@ -340,12 +340,60 @@
     [null, "common.unknown"],
   ]);
 
-  /** A device page for a scanner: its connection and queue, and that it is not diagnosed. */
-  function renderScanner(scanner) {
+  const SCAN_KINDS = ["document", "photo"];
+
+  /**
+   * Idle label "Scan document", working label "Scanning document…" (aria-busy). While one scan
+   * runs both buttons are disabled: the scanner has one glass.
+   */
+  function scanButton(scanner, kind, busyKind) {
+    const busy = busyKind === kind;
+    const button = el("button", "button button-small scan-button", t(busy ? `scan.${kind}.busy` : `scan.${kind}`));
+    button.type = "button";
+    button.dataset.device = scanner.id;
+    button.dataset.kind = kind;
+    if (scanner.usbConnected === false) {
+      button.disabled = true;
+      button.title = t("scan.blocked.usb");
+    }
+    if (busyKind) {
+      button.disabled = true;
+    }
+    if (busy) {
+      button.setAttribute("aria-busy", "true");
+    }
+    return button;
+  }
+
+  /** The outcome of the last scan: where the file went, with "Show in Finder", or why it failed. */
+  function renderScanNote({ kind, text, path }) {
+    const note = renderTestPageNote({ kind, text });
+    note.classList.add("scan-note");
+    if (path) {
+      const button = el("button", "button button-small scan-reveal", t("settings.showInFinder"));
+      button.type = "button";
+      button.dataset.path = path;
+      note.append(button);
+    }
+    return note;
+  }
+
+  /**
+   * A device page for a scanner: the scan buttons, its connection and queue, and that it is not
+   * diagnosed. `ui.busy` is the kind of scan running on it, `ui.note` the outcome of the last one.
+   */
+  function renderScanner(scanner, { busy = null, note = null } = {}) {
     const card = el("section", "scanner");
     const head = el("div", "printer-head");
-    head.append(deviceTitle("scanner", scanner.name));
+    const actions = el("div", "scan-actions");
+    actions.append(...SCAN_KINDS.map((kind) => scanButton(scanner, kind, busy)));
+    head.append(deviceTitle("scanner", scanner.name), actions);
     card.append(head);
+    if (scanner.usbConnected === false) {
+      card.append(el("p", "test-page-blocked muted", t("scan.blocked.usb")));
+    } else if (note) {
+      card.append(renderScanNote(note));
+    }
     const info = el("dl", "about");
     const queue = scanner.queues[0];
     // The queue name and its state are what the system reports, so they are never translated.

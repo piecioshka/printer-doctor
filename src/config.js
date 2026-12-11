@@ -16,5 +16,9 @@ module.exports = {
   notifyIconPath: path.join(root, "icons", "notify-icon.png"),
   trayIconPath: path.join(root, "icons", "tray-icon.png"),
   preloadPath: path.join(root, "src", "preload.js"),
+  /** The compiled `native/scan-helper.swift`: next to `app.asar` when packaged, in the repo otherwise. */
+  scanHelperPath: app.isPackaged
+    ? path.join(process.resourcesPath, "scan-helper")
+    : path.join(root, "native", "build", "scan-helper"),
   rendererPath: path.join(root, "src", "renderer", "index.html"),
 };

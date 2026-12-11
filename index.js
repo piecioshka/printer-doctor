@@ -16,6 +16,7 @@ const { createTray } = require("./src/features/tray.feature");
 const { createMenu } = require("./src/features/menu.feature");
 const { registerSettings } = require("./src/features/settings.feature");
 const { registerDiagnosis } = require("./src/features/diagnosis.feature");
+const { registerScan } = require("./src/features/scan.feature");
 const { registerLanguage } = require("./src/features/language.feature");
 
 if (!app.requestSingleInstanceLock()) {
@@ -26,6 +27,7 @@ async function main() {
   registerLanguage();
   registerSettings();
   registerDiagnosis();
+  registerScan();
   createMenu();
   if (headless) {
     // Tests: no Dock icon, no menu bar icon, no visible window.
