@@ -19,9 +19,12 @@
     link.href = tab.href;
     link.setAttribute("role", role);
     link.title = tab.label;
-    const dot = el("span", `tab-dot tab-dot-${tab.status}`);
-    dot.setAttribute("aria-hidden", "true");
-    link.append(dot);
+    // Only a device has a status; the Overview tab carries no dot.
+    if (tab.status) {
+      const dot = el("span", `tab-dot tab-dot-${tab.status}`);
+      dot.setAttribute("aria-hidden", "true");
+      link.append(dot);
+    }
     if (tab.kind) {
       link.append(window.Icons.createDeviceIcon(tab.kind));
     }

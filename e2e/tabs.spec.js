@@ -16,13 +16,13 @@ async function resize(app, page, width) {
   await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThanOrEqual(width);
 }
 
-test("shows Overview, then one tab per device, with a status dot", async () => {
+test("shows Overview without a dot, then one tab per device with a status dot", async () => {
   launched = await launch({ fixtures: "toner-empty" });
   const { page } = launched;
   const tabs = visibleTabs(page);
   await expect(tabs).toHaveCount(3);
   await expect(tabs.locator(".tab-label")).toHaveText(["Overview", "Brother HL-1210W series", "Canon LiDE 400"]);
-  await expect(tabs.nth(0).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
+  await expect(tabs.nth(0).locator(".tab-dot")).toHaveCount(0);
   await expect(tabs.nth(1).locator(".tab-dot")).toHaveClass(/tab-dot-error/);
   // The scanner of this scenario is not on USB.
   await expect(tabs.nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-error/);

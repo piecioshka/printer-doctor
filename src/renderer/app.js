@@ -36,9 +36,8 @@ function deviceStatus(device) {
 
 function buildTabs() {
   const devices = view.result?.devices ?? [];
-  const overall = view.result ? view.result.verdict.severity : "error";
   return [
-    { id: "overview", label: t("tabs.overview"), status: view.loaded ? overall : "none", href: "#/" },
+    { id: "overview", label: t("tabs.overview"), href: "#/" },
     ...devices.map((device) => ({
       id: device.id,
       label: device.name,
