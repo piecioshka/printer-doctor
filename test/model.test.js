@@ -50,6 +50,13 @@ describe("buildPrinters", () => {
     expect(buildModel(snapshot).devices.find((d) => d.kind === "scanner").usbConnected).toBe(true);
   });
 
+  it("takes the serial number of a scanner from its USB device, none when it is not attached", () => {
+    const attached = buildModel(load("ready")).devices.find((d) => d.kind === "scanner");
+    expect(attached).toMatchObject({ usbConnected: true, serial: "A0B000" });
+    const unplugged = buildModel(load("toner-empty")).devices.find((d) => d.kind === "scanner");
+    expect(unplugged.serial).toBeNull();
+  });
+
   it("leaves an ippusb scanner unknown when only the vendor is in ioreg", () => {
     const snapshot = load("toner-empty");
     snapshot.usb +=

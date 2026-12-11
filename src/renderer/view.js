@@ -321,7 +321,7 @@
     const head = el("div", "printer-head");
     head.append(deviceTitle("printer", printer.name));
     if (printer.serial) {
-      head.append(el("span", "muted", printer.serial));
+      head.append(el("span", "muted device-serial", printer.serial));
     }
     const verdict = el("span", "badge");
     renderBadge(verdict, printer.verdict);
@@ -408,6 +408,9 @@
     const actions = el("div", "scan-actions");
     actions.append(...SCAN_KINDS.map((kind) => scanButton(scanner, kind, busy)));
     head.append(deviceTitle("scanner", scanner.name));
+    if (scanner.serial) {
+      head.append(el("span", "muted device-serial", scanner.serial));
+    }
     if (scanner.verdict) {
       const badge = el("span", "badge");
       renderBadge(badge, scanner.verdict);

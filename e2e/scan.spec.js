@@ -50,6 +50,8 @@ test("shows a connected scanner as ready, with a green dot on its tab", async ()
   await expect(page.locator("#devices .device-row").nth(1).locator(".tab-dot")).toHaveClass(/tab-dot-ok/);
   await openScanner(page);
   await expect(page.locator(".tabs .tab").nth(2).locator(".tab-dot")).toHaveClass(/tab-dot-ok/);
+  // The serial number sits next to the name, as on a printer tab.
+  await expect(page.locator(".scanner .printer-head .device-serial")).toHaveText("A0B000");
   await expect(page.locator(".scanner .printer-head .badge")).toHaveText("Ready to scan");
   await expect(page.locator(".scanner .printer-head .badge")).toHaveAttribute("data-severity", "ok");
   await expect(page.locator(".scanner .verdict")).toHaveCount(0);

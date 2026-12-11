@@ -115,13 +115,23 @@ function defaultQueueOf(text) {
  * present (the product name may differ), false when no device of that vendor is attached.
  */
 function seenOnUsb(usbDevices, model) {
-  const [vendor, ...rest] = model.toLowerCase().split(/\s+/);
-  const tokens = rest.filter((token) => !GENERIC_WORDS.has(token));
-  const sameVendor = usbDevices.filter((device) => device.vendor.toLowerCase() === vendor);
-  if (sameVendor.some((device) => tokens.every((token) => device.product.toLowerCase().includes(token)))) {
+  if (usbDeviceOf(usbDevices, model)) {
     return true;
   }
-  return sameVendor.length > 0 ? null : false;
+  const [vendor] = model.toLowerCase().split(/\s+/);
+  return usbDevices.some((device) => device.vendor.toLowerCase() === vendor) ? null : false;
+}
+
+/** The USB device with the vendor and product of `model`, `null` when none is attached. */
+function usbDeviceOf(usbDevices, model) {
+  const [vendor, ...rest] = model.toLowerCase().split(/\s+/);
+  const tokens = rest.filter((token) => !GENERIC_WORDS.has(token));
+  return (
+    usbDevices.find(
+      (device) =>
+        device.vendor.toLowerCase() === vendor && tokens.every((token) => device.product.toLowerCase().includes(token)),
+    ) ?? null
+  );
 }
 
 /** USB presence of a queue: by serial when it has one, else by model for ippusb, else unknown. */
@@ -141,6 +151,8 @@ function buildScanner(queue, usb) {
     kind: "scanner",
     id: queue.name,
     name: modelOf(queue),
+    // An ippusb URI carries no serial number, so it comes from the USB device of the same model.
+    serial: queue.connection === "usb" ? (usbDeviceOf(usb.devices, modelOf(queue))?.serial ?? null) : null,
     isDefault: false,
     usbConnected: usbPresence(queue, modelOf(queue), usb),
     queues: [
