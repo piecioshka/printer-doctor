@@ -153,7 +153,7 @@
   }
 
   function copyButton(command) {
-    const button = el("button", "button button-small", t("view.copy"));
+    const button = el("button", "button", t("view.copy"));
     button.type = "button";
     button.addEventListener("click", async () => {
       try {
@@ -171,7 +171,7 @@
 
   /** Idle label "Print test page", working label "Printing test page…" (disabled, aria-busy). */
   function testPageButton(queue, busy, blocked) {
-    const button = el("button", "button button-small button-with-icon test-page-button");
+    const button = el("button", "button button-with-icon test-page-button");
     button.type = "button";
     button.append(
       window.Icons.create("printer", "button-icon"),
@@ -364,7 +364,7 @@
    */
   function scanButton(scanner, kind, busyKind) {
     const busy = busyKind === kind;
-    const button = el("button", "button button-small button-with-icon scan-button");
+    const button = el("button", "button button-with-icon scan-button");
     button.type = "button";
     button.append(
       window.Icons.create(SCAN_ICONS[kind], "button-icon"),
@@ -390,7 +390,7 @@
     const note = renderTestPageNote({ kind, text });
     note.classList.add("scan-note");
     if (path) {
-      const button = el("button", "button button-small scan-reveal", t("settings.showInFinder"));
+      const button = el("button", "button scan-reveal", t("settings.showInFinder"));
       button.type = "button";
       button.dataset.path = path;
       note.append(button);

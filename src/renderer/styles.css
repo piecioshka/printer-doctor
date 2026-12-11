@@ -338,7 +338,8 @@ body {
 }
 
 /* Controls */
-/* A button is a filled, raised box; a status label (`.badge`) is a flat tinted pill without a
+/* Every button has the same size (`--control-height`, 13 px text): there is no small variant.
+   A button is a filled, raised box; a status label (`.badge`) is a flat tinted pill without a
    border, so the two are never mistaken for each other. */
 .button {
   flex-shrink: 0;
@@ -423,8 +424,8 @@ summary {
 
 .button-icon {
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 /* Home: diagnosis */
@@ -763,12 +764,6 @@ summary {
   margin: 12px 0 0;
 }
 
-.button-small {
-  height: 22px;
-  padding: 0 8px;
-  font-size: 12px;
-}
-
 /* One text color: the rows below carry the status colors. */
 .checks-summary {
   margin: 8px 0 0;
@@ -863,8 +858,12 @@ summary {
   overflow-wrap: anywhere;
 }
 
-.scan-note .scan-reveal {
-  flex: none;
+.scan-note {
+  align-items: center;
+}
+
+.scan-note .test-page-note-icon {
+  margin-top: 0;
 }
 
 /* Shortcuts cheat sheet: the one modal a desktop app allows. */

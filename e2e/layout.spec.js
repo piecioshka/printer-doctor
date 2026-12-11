@@ -82,3 +82,41 @@ test("the empty top bar between the tabs and the right-side buttons drags the wi
   expect(regions.menu).toBe("no-drag");
   expect(regions.controls).toBe("no-drag");
 });
+
+test("every button has the same height and text size on every page", async () => {
+  launched = await launch({ fixtures: "queue-stopped" });
+  const { app, page } = launched;
+  const sizes = () =>
+    page.locator(".button:visible").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const label = node.querySelector(".button-label") ?? node;
+        return `${node.getBoundingClientRect().height}px / ${getComputedStyle(label).fontSize}`;
+      }),
+    );
+  const seen = [];
+  // Overview: Refresh devices.
+  await expect(page.locator("#devices .device-row").first()).toBeVisible();
+  seen.push(...(await sizes()));
+  // Printer: Print test page and the Copy buttons next to commands.
+  await page.locator(".tabs .tab").nth(1).click();
+  await expect(page.locator(".printer .command .button").first()).toBeVisible();
+  seen.push(...(await sizes()));
+  // Scanner: both scan buttons, then Show in Finder under them.
+  await app.evaluate(({ dialog }) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: "/tmp/made-up/Scan.pdf" });
+  });
+  await page.locator(".tabs .tab").nth(2).click();
+  const scan = page.locator(".scan-button").first();
+  if (await scan.isEnabled()) {
+    await scan.click();
+    await expect(page.locator(".scan-reveal")).toBeVisible();
+  }
+  seen.push(...(await sizes()));
+  // Settings: languages, Show in Finder, Uninstall.
+  await page.locator(".topbar-link").click();
+  await expect(page.locator("#uninstall")).toBeVisible();
+  await expect(page.locator("#locations .button").first()).toBeVisible();
+  seen.push(...(await sizes()));
+  expect(seen.length).toBeGreaterThanOrEqual(8);
+  expect(new Set(seen)).toEqual(new Set(["28px / 13px"]));
+});
