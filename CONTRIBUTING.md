@@ -27,7 +27,7 @@ Launch the app from scripts with `env -u ELECTRON_RUN_AS_NODE`: a terminal insid
 | `npm run ci`           | Everything the CI workflow runs: `format:check`, `test` and `e2e` (also the `pre-push` hook)                                                                                     |
 | `npm run dist`         | Writes `src/build-info.json` (`predist`) and builds `*.dmg` and `*.zip` into `dist/`                                                                                             |
 | `npm run install:app`  | Builds the app (`--dir`) and replaces `/Applications/Printer Doctor.app` (`NO_OPEN=1` skips launching it)                                                                        |
-| `npm run screenshots`  | Regenerates `docs/screenshots/home.png` (Overview) and `device.png` (Brother tab) from the `demo` fixtures (headless, made-up devices)                                           |
+| `npm run screenshots`  | Regenerates `docs/screenshots/home.png` (Overview), `device.png` (Brother tab) and `scanner.png` (Canon tab) from the `demo` fixtures (headless, made-up devices)                |
 | `npm run demo`         | Records `docs/demo.gif` and its poster `docs/demo-poster.png` from the `demo` fixtures (headless; draws the window frame and the cursor; needs ffmpeg); not part of `npm run ci` |
 | `npm run format`       | Formats every file with Prettier                                                                                                                                                 |
 

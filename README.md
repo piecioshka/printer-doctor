@@ -59,17 +59,21 @@ Printer Doctor reads everything your Mac already knows about the printer, puts t
 
 ## Demo 🎬
 
-[![Printer Doctor demo: the verdict on the Overview, the printer tab with every check, the scanner tab and the switch to Polish](docs/demo-poster.png)](docs/demo.gif)
+[![Printer Doctor demo: the Overview with the status of every device, the printer tab with the verdict and every check, the scanner tab and the switch to Polish in Settings](docs/demo-poster.png)](docs/demo.gif)
 
 ## Screenshots 📸
 
-**Get the verdict first.** One card says why the printer does not print and what to do, with one row per printer and scanner below it.
+**See every device at a glance.** One row per printer and scanner, each with its status.
 
-![Printer Doctor Overview: the verdict and one row per printer and scanner](docs/screenshots/home.png)
+![Printer Doctor Overview: one row per printer and scanner with a status label, and a Refresh devices button](docs/screenshots/home.png)
 
-**See every check.** Toner level, findings with the printer codes, what passed, and a Print test page button.
+**Get the verdict and every check.** Why the printer does not print and what to do, the toner level, findings with the printer codes, what passed, and a Print test page button.
 
-![Printer Doctor device tab: toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
+![Printer Doctor printer tab: the verdict with the steps to fix it, toner level, findings with the printer codes and a Print test page button](docs/screenshots/device.png)
+
+**Scan from the same window.** The scanner tab says whether the scanner is ready and scans a document or a photo.
+
+![Printer Doctor scanner tab: the serial number, a Ready to scan label, and the Scan document and Scan photo buttons](docs/screenshots/scanner.png)
 
 ## Requirements 💻
 

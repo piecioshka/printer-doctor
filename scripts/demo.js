@@ -181,6 +181,9 @@ async function record(app, page) {
   await rec.click(settings);
   await rec.click(language("en"));
   await page.waitForFunction(() => document.documentElement.lang === "en");
+  await rec.hold(1);
+  await rec.click(tab(/^Overview/));
+  await page.locator("#page-home").waitFor();
   await rec.hold(1.5);
   return { frames: rec.frames, poster };
 }

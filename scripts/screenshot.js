@@ -1,4 +1,5 @@
-// Regenerates docs/screenshots/home.png (Overview) and device.png (the Brother tab) from the "demo" fixtures (made-up devices).
+// Regenerates docs/screenshots/home.png (Overview), device.png (the Brother tab) and scanner.png (the Canon tab)
+// from the "demo" fixtures (made-up devices).
 const { mkdirSync, mkdtempSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { _electron: electron } = require("@playwright/test");
@@ -56,6 +57,9 @@ async function main() {
       .click();
     await page.waitForFunction(() => location.hash.startsWith("#/device/"));
     await shoot(app, page, "device.png");
+    await page.locator('a.tab[href^="#/device/"]', { hasText: /canon/i }).first().click();
+    await page.locator("#page-device .scanner").waitFor();
+    await shoot(app, page, "scanner.png");
   } finally {
     await app.close();
   }
