@@ -10,7 +10,8 @@ target="/Applications/$name.app"
 node scripts/build-info.js
 npx electron-builder --mac --dir
 
-app=$(find dist -maxdepth 2 -name "$name.app" -type d | head -n 1)
+# dist/ may hold older builds for other architectures (dist/mac, dist/mac-arm64): take the newest.
+app=$(ls -td dist/*/"$name.app" 2>/dev/null | head -n 1)
 if [[ -z "$app" ]]; then
   echo "Built app not found in dist/" >&2
   exit 1

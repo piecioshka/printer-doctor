@@ -88,17 +88,11 @@ describe("printTestPage", () => {
 
   it("asks for the supply levels after a completed page when the driver can report them", async () => {
     const env = setup({ states: ["completed"], commands: "ReportLevels,PrintSelfTestPage" });
-    const result = await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.command" });
+    const result = await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.txt" });
     const lps = env.calls.filter(([cmd]) => cmd === "lp");
     expect(lps[1]).toEqual([
       "lp",
-      [
-        "-d",
-        "Brother_HL_1210W_series",
-        "-o",
-        "document-format=application/vnd.cups-command",
-        "/x/report-levels.command",
-      ],
+      ["-d", "Brother_HL_1210W_series", "-o", "document-format=application/vnd.cups-command", "/x/report-levels.txt"],
     ]);
     expect(env.calls.some(([cmd, args]) => cmd === "ipptool" && args.includes("jobid=413"))).toBe(true);
     expect(result).toMatchObject({ jobId: 412, state: "completed" });
@@ -109,7 +103,7 @@ describe("printTestPage", () => {
       setup({ states: ["completed"], commands: "PrintSelfTestPage" }),
       setup({ states: ["aborted"], commands: "ReportLevels" }),
     ]) {
-      await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.command" });
+      await printTestPage({ ...base, ...env, reportLevelsPath: "/x/report-levels.txt" });
       expect(env.calls.filter(([cmd]) => cmd === "lp")).toHaveLength(1);
     }
   });
